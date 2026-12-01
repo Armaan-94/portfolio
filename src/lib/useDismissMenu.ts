@@ -8,7 +8,10 @@ const DESKTOP = "(min-width: 48rem)";
  * Without the second, rotating a phone hides the menu and its close button
  * while leaving it open, including any scroll lock.
  */
-export function useDismissMenu(open: boolean, setOpen: (open: boolean) => void) {
+export function useDismissMenu(
+  open: boolean,
+  setOpen: (open: boolean) => void
+) {
   useEffect(() => {
     if (!open) return;
     const desktop = window.matchMedia(DESKTOP);

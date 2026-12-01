@@ -29,8 +29,7 @@ export function MangaNav() {
           aria-label={`A Punia, ${profile.name}, back to top`}
           className="mg-display flex items-baseline gap-2 text-[1.35rem] text-[var(--mg-pine)]"
         >
-          <span className="text-[var(--mg-verm)]">A</span>{" "}
-          <span>Punia</span>
+          <span className="text-[var(--mg-verm)]">A</span> <span>Punia</span>
         </a>
 
         <ul className="hidden items-center md:flex">
