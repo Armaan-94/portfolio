@@ -1,46 +1,50 @@
 import type { ReactNode } from "react";
-import { Reveal } from "./Reveal";
+
+const TONES = {
+  plum: "",
+  graphite: "bg-graphite",
+  mineral: "ap-light",
+  coral: "ap-coral",
+};
 
 type SectionProps = {
   id: string;
-  eyebrow: string;
+  /** Which ground the section sits on. */
+  tone?: keyof typeof TONES;
+  eyebrow?: string;
   title: string;
   intro?: string;
   children: ReactNode;
-  className?: string;
 };
 
-/** Consistent section shell: anchor, mono eyebrow, heading, optional intro. */
+/** Section shell: full-width ground, numbered eyebrow, heading, optional intro. */
 export function Section({
   id,
+  tone = "plum",
   eyebrow,
   title,
   intro,
   children,
-  className = "",
 }: SectionProps) {
+  // Blue fails contrast on the two light grounds, so those keep graphite.
+  const dark = tone === "plum" || tone === "graphite";
+
   return (
-    <section
-      id={id}
-      className={`relative z-10 mx-auto w-full max-w-[var(--container-page)] scroll-mt-24 px-6 py-20 sm:px-8 sm:py-28 ${className}`}
-    >
-      <Reveal>
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-xs tracking-[0.2em] text-cyan uppercase">
-            {eyebrow}
-          </span>
-          <span className="rule-draw h-px flex-1 bg-hairline" aria-hidden />
-        </div>
-        <h2 className="mt-4 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-          {title}
-        </h2>
-        {intro ? (
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
-            {intro}
-          </p>
-        ) : null}
-      </Reveal>
-      <div className="mt-12">{children}</div>
+    <section id={id} data-tone={tone} className={`ap-section ${TONES[tone]}`}>
+      <div className="ap-wrap">
+        <header className="ap-rise">
+          {eyebrow ? (
+            <p className={`ap-label mb-4 ${dark ? "text-technical" : ""}`}>
+              {eyebrow}
+            </p>
+          ) : null}
+          <h2 className="ap-h2">{title}</h2>
+          {intro ? (
+            <p className="mt-4 max-w-2xl text-lg leading-relaxed">{intro}</p>
+          ) : null}
+        </header>
+        <div className="mt-12 lg:mt-16">{children}</div>
+      </div>
     </section>
   );
 }

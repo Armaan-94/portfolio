@@ -14,13 +14,19 @@ const LEVELS = 16;
 const FPS = 12;
 const LENS_R = 14;
 
-type Tier = { cols: number; rows: number; art: string[]; levels: string[]; edges: string[] };
+type Tier = {
+  cols: number;
+  rows: number;
+  art: string[];
+  levels: string[];
+  edges: string[];
+};
 
 const WIDE = portrait.wide as Tier;
 const NARROW = portrait.narrow as Tier;
 
-/** Stateless sibling of the seeded PRNG in src/three/util/random.ts: a cell's
- *  grain is a pure function of (x, y, frame), so nothing has to be carried. */
+/** A stateless hash: a cell's grain is a pure function of (x, y, frame), so
+ *  nothing has to be carried. */
 function hash3(x: number, y: number, z: number): number {
   let h = (x * 374761393 + y * 668265263 + z * 2147483647) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);

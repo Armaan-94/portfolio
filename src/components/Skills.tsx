@@ -1,37 +1,54 @@
+import type { ComponentType } from "react";
 import { skills } from "@/content";
 import { Section } from "./Section";
-import { Reveal } from "./Reveal";
-import { SpotlightCard } from "./SpotlightCard";
+import {
+  BranchingDiagram,
+  CloudDiagram,
+  NestedDiagram,
+  NeuralDiagram,
+} from "./Diagrams";
+
+// Only groups with a drawing of their own get one.
+const DIAGRAMS: Record<string, ComponentType<{ className?: string }>> = {
+  "Backend & Frameworks": BranchingDiagram,
+  "AI Engineering": NeuralDiagram,
+  "Cloud & DevOps": CloudDiagram,
+  Frontend: NestedDiagram,
+};
 
 export function Skills() {
   return (
     <Section
       id="skills"
-      eyebrow="04 / Skills"
-      title="The toolkit."
-      intro="Grouped by where it sits in the stack. Only what I actually work with."
+      tone="graphite"
+      eyebrow="04 / Technical capabilities"
+      title="My engineering toolkit."
     >
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {skills.map((group, i) => (
-          <Reveal key={group.group} delay={(i % 3) * 0.05} blur={4}>
-            <SpotlightCard className="relative h-full overflow-hidden rounded-xl border border-hairline bg-gradient-to-b from-surface to-surface-2 p-5 transition-colors hover:border-indigo/40">
-              <h3 className="relative font-mono text-xs tracking-[0.15em] text-cyan uppercase">
-                {group.group}
-              </h3>
-              <div className="relative mt-4 flex flex-wrap gap-2">
-                {group.items.map((item) => (
-                  <span
-                    key={item}
-                    className="rounded-md border border-hairline bg-canvas/50 px-2.5 py-1 text-sm text-body transition-[color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-indigo/50 hover:text-ink"
-                  >
-                    {item}
-                  </span>
-                ))}
+      <ul className="border-t border-edge">
+        {skills.map(({ group, items }) => {
+          const Diagram = DIAGRAMS[group];
+          return (
+            <li
+              key={group}
+              className="grid items-center gap-x-8 gap-y-4 border-b border-edge py-6 md:grid-cols-[7rem_14rem_1fr]"
+            >
+              <div className={Diagram ? "w-24" : "max-md:hidden"}>
+                {Diagram ? <Diagram className="w-full" /> : null}
               </div>
-            </SpotlightCard>
-          </Reveal>
-        ))}
-      </div>
+              <h3 className="font-display text-xl font-medium tracking-tight">
+                {group}
+              </h3>
+              <ul className="flex flex-wrap gap-2">
+                {items.map((item) => (
+                  <li key={item} className="ap-tag">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          );
+        })}
+      </ul>
     </Section>
   );
 }

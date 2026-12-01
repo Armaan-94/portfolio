@@ -2,9 +2,8 @@
 
 # Armaan Punia — Portfolio
 
-An immersive, dark-first single-page portfolio: a GPU-driven liquid-glass orb,
-a living particle atmosphere, magnetic glass UI, and a real server-backed
-contact form.
+A single-page software engineering portfolio with four themes, one content file
+and a real server-backed contact form.
 
 [![CI](https://github.com/Armaan-94/portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/Armaan-94/portfolio/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Armaan-94/portfolio/actions/workflows/codeql.yml/badge.svg)](https://github.com/Armaan-94/portfolio/actions/workflows/codeql.yml)
@@ -18,30 +17,29 @@ contact form.
 
 ## Overview
 
-A production single-page portfolio built with the Next.js App Router. The hero
-is a real-time WebGL scene (React Three Fiber) centred on a custom-shader
-"liquid glass" orb that reacts to the cursor and scroll; the rest of the page is
-fast, accessible, server-rendered content driven from a single content file.
+A production single-page portfolio built with the Next.js App Router:
+server-rendered content driven from a single content file, shown in a default
+theme (`/`) and three alternates (`/manga`, `/weyland`, `/retro`). The design
+decisions for the default theme are recorded in [DESIGN.md](DESIGN.md).
 
 - **Live:** <https://portfolio-taupe-nu-93.vercel.app>
 - **Contact:** the form sends real email through a serverless route (Resend).
 
 ## Features
 
-- **Liquid-glass orb** — custom GLSL: domain-warped displacement, procedural
-  studio-HDRI refraction/reflection with chromatic dispersion, flowing internal
-  energy veins, thin-film iridescence, and subsurface glow.
-- **Cursor + scroll reactive** — velocity-aware pointer, heavily-damped camera
-  parallax with an idle dolly-breath, and a cinematic scroll that dollies the
-  camera, sinks the orb, and parallaxes the atmosphere.
-- **Living atmosphere** — three GPU particle layers (distant starfield, drifting
-  cursor-repelling dust, orb-bound orbital swarm), all additive and depth-faded.
-- **Premium UI** — `.glass-premium` surfaces, magnetic buttons that lean toward
-  the cursor, and cursor-tracked spotlight cards.
+- **Procedural hero object** — a 2D canvas that moves between a network graph,
+  a torus, a particle field and a wireframe mesh, with a pause control, a still
+  frame under reduced motion and a static SVG without JavaScript. No 3D library.
+- **Schematic diagrams** — drawn in inline SVG for the featured projects and
+  skill groups.
+- **Coding activity** — a LeetCode heatmap built from a committed snapshot that
+  a scheduled workflow refreshes.
+- **Four themes** — the same content, four separate layouts and a switcher with
+  a live preview.
 - **Real contact form** — `POST /api/contact` validates server-side and sends
   via Resend, with a honeypot and graceful fallback when unconfigured.
-- **Accessible & fast** — full `prefers-reduced-motion` support, device-tier
-  quality scaling, self-hosted fonts, and generated (not remote) OG/favicon.
+- **Accessible** — `prefers-reduced-motion` support, self-hosted fonts, and a
+  generated (not remote) OG image and favicon.
 
 ## Tech stack
 
@@ -50,45 +48,24 @@ fast, accessible, server-rendered content driven from a single content file.
 | Framework | **Next.js 16** (App Router) + **React 19** |
 | Language | **TypeScript** (strict) |
 | Styling | **Tailwind CSS v4** (CSS-based theme tokens) |
-| 3D / WebGL | **three.js** + **@react-three/fiber** + **drei** + **postprocessing** |
-| Motion | **motion** (Framer Motion) |
+| Graphics and motion | Canvas 2D, inline SVG and CSS |
 | Email | **Resend** (via a Next.js Route Handler) |
-| Fonts / assets | **next/font** (Sora + JetBrains Mono), **next/og** |
+| Fonts / assets | **next/font** (Space Grotesk, Geist, IBM Plex Mono on `/`), **next/og** |
 | Hosting | **Vercel** |
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-  Page["app/page.tsx"] --> Hero
-  Hero --> OrbScene["OrbScene (ssr: false)"]
-  OrbScene --> Exp["Experience &lt;Canvas&gt;"]
-
-  subgraph Engine["src/three — WebGL engine"]
-    Exp --> PT[PointerTracker]
-    Exp --> SR[ScrollRig]
-    Exp --> Cam[CameraRig]
-    Exp --> Star[Starfield]
-    Exp --> Dust
-    Exp --> Orbital[OrbitalParticles]
-    Exp --> Orb["Orb + GLSL shaders"]
-    Exp --> FX["Effects (bloom / vignette)"]
-  end
-
-  PT --> State[("interaction.ts\nshared pointer/scroll state")]
-  SR --> State
-  State --> Cam
-  State --> Dust
-  State --> Orbital
-  State --> Orb
-
+  Content[("src/content.ts")] --> Page["app/page.tsx"]
+  Content --> Alt["app/manga, weyland, retro"]
+  Page --> Hero --> Object["HeroObject (canvas)"]
+  Shapes["lib/heroShapes.ts"] --> Object
+  Page --> Coding[CodingActivity] --> LC["lib/leetcode.ts"]
   Page --> Contact
   Contact -->|POST| API["app/api/contact/route.ts"]
   API --> Resend[(Resend)]
 ```
-
-Deeper engine notes (phases, shader design, performance rules) live in
-[`src/three/README.md`](src/three/README.md).
 
 ## Getting started
 
@@ -137,27 +114,24 @@ CONTACT_TO_EMAIL=you@example.com
 ```
 src/
   app/
-    layout.tsx              # fonts, metadata, OG/SEO, viewport
-    page.tsx                # section assembly
-    globals.css             # brand tokens, glass utilities, base styles
+    layout.tsx              # metadata, OG/SEO, viewport
+    page.tsx                # default theme: section assembly
+    globals.css             # shared tokens and base styles
     icon.tsx                # generated "AP" favicon
     opengraph-image.tsx     # generated 1200x630 social image
     api/contact/route.ts    # server-side contact form (Resend)
-  components/                # Nav, Hero, About, Projects, Contact, …
-                             # MagneticButton, SpotlightCard, primitives
+  components/                # default theme: Nav, Hero, Projects, Contact, …
+  themes/                    # theme registry, shared shell, one folder each
+  lib/                       # LeetCode data, hero geometry, hooks
   content.ts                # ALL editable content (single source of truth)
-  three/                    # the WebGL engine (see its own README)
-    Experience.tsx          # the <Canvas>
-    scene/                  # Orb, camera, particles, rigs
-    shaders/                # GLSL (orb + particles)
-    materials/ util/        # material factory, quality tiers, RNG
 public/                      # resume PDF, portrait, static assets
 ```
 
 ## Editing content
 
-All copy — profile text, experience, projects, skills, links — lives in one
-file: **`src/content.ts`**. Nothing is hard-coded in components.
+Profile text, experience, projects, skills and links live in one file:
+**`src/content.ts`**. Section headings, and the default theme's hero headline
+and value line, are written in the components.
 
 ## Deployment (Vercel)
 
@@ -171,9 +145,8 @@ CLI alternative: `npm i -g vercel && vercel --prod`.
 ## Accessibility & performance
 
 - Semantic landmarks, ordered headings, labelled controls, visible focus rings.
-- `prefers-reduced-motion` freezes the scene, camera, particles, and UI motion.
-- Device-tier quality scaling (orb detail, particle counts, pixel-ratio cap) and
-  a render-loop pause when the hero is off-screen or the tab is hidden.
+- `prefers-reduced-motion` stills the hero object and UI motion.
+- The hero's render loop stops off-screen, and its pixel ratio is capped at 2.
 - Self-hosted fonts, generated images, minimal client JS.
 
 ## Contributing
@@ -195,7 +168,5 @@ Conventional Commits.
 
 ## Acknowledgements
 
-Built with [Next.js](https://nextjs.org), [React Three Fiber](https://r3f.docs.pmnd.rs/),
-[drei](https://github.com/pmndrs/drei), [motion](https://motion.dev),
+Built with [Next.js](https://nextjs.org),
 [Tailwind CSS](https://tailwindcss.com), and [Resend](https://resend.com).
-Simplex noise by Ashima Arts.

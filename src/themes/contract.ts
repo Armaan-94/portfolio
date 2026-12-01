@@ -3,10 +3,9 @@ import type { ReactNode } from "react";
 /**
  * The section ids every theme must render.
  *
- * These are load-bearing in four separate places, none of which fail loudly:
+ * These are load-bearing in three separate places, none of which fail loudly:
  *   - `nav` in content.ts links to five of them by hash
  *   - Nav's IntersectionObserver observes them to drive the active indicator
- *   - src/three/sectionSpy.ts uses them to lerp the orb palette per section
  *   - globals.css scroll-padding positions the landing point
  *
  * A theme that omits one does not throw. The nav indicator simply sticks, or a
@@ -44,5 +43,5 @@ export type ThemeLayout = () => ReactNode;
  */
 export function contractCheckScript(): string {
   const ids = JSON.stringify([...SECTION_IDS]);
-  return `(function(){var m=${ids}.filter(function(i){return !document.getElementById(i)});if(m.length)console.error("[theme] missing section ids: "+m.map(function(i){return "#"+i}).join(", ")+". Hash navigation, the nav scrollspy and the orb's per-section palette all key off these. See src/themes/contract.ts.");if(!document.getElementById("content"))console.error("[theme] missing #content. The skip link in app/layout.tsx targets it.")})();`;
+  return `(function(){var m=${ids}.filter(function(i){return !document.getElementById(i)});if(m.length)console.error("[theme] missing section ids: "+m.map(function(i){return "#"+i}).join(", ")+". Hash navigation and the nav scrollspy key off these. See src/themes/contract.ts.");if(!document.getElementById("content"))console.error("[theme] missing #content. The skip link in app/layout.tsx targets it.")})();`;
 }
