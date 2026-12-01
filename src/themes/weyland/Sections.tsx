@@ -342,7 +342,7 @@ export function Signal() {
           ["Medium", data.medium],
           // Zero-padded so an awkward 0 reads as a measurement rather than a gap.
           ["Hard", String(data.hard).padStart(2, "0")],
-          ["Streak", data.streak],
+          ["Longest streak", data.streak],
           ["Active", active],
         ].map(([k, v]) => (
           <div key={String(k)} className="bg-[var(--wy-ground)] px-4 py-4">
@@ -353,8 +353,9 @@ export function Signal() {
       </dl>
 
       <p className="wy-micro mt-4">
-        {data.counts.length} d &middot; peak 12 &middot; mean {mean} &middot;{" "}
-        {leetcode.badge}
+        {data.period && <>{data.period} &middot; </>}
+        {data.counts.length} d &middot; peak {Math.max(...data.counts)} &middot;
+        mean {mean} &middot; {leetcode.badge}
       </p>
     </Panel>
   );
