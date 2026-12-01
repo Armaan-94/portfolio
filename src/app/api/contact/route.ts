@@ -17,33 +17,50 @@ import { profile } from "@/content";
 
 export const runtime = "nodejs";
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Domain labels exclude dots, so there is only one way to match: no backtracking.
+const EMAIL_RE = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 type Payload = {
-  name?: string;
-  email?: string;
-  message?: string;
-  company?: string; // honeypot — must stay empty
+  name?: unknown;
+  email?: unknown;
+  message?: unknown;
+  company?: unknown; // honeypot — must stay empty
 };
 
+/** The body is whatever the caller sent, so only strings count as input. */
+const text = (value: unknown) =>
+  typeof value === "string" ? value.trim() : "";
+
 export async function POST(req: Request) {
-  let data: Payload;
+  let body: unknown;
   try {
-    data = await req.json();
+    body = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
+  // `null` and bare numbers are valid JSON but have no fields to read.
+  if (!body || typeof body !== "object") {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+  const data = body as Payload;
 
   // Honeypot: real users never see or fill this. Silently accept to waste bots.
   if (data.company) return NextResponse.json({ ok: true });
 
-  const name = (data.name ?? "").trim();
-  const email = (data.email ?? "").trim();
-  const message = (data.message ?? "").trim();
+  const name = text(data.name);
+  const email = text(data.email);
+  const message = text(data.message);
 
   if (!name || !email || !message) {
     return NextResponse.json(
       { error: "Please fill in your name, email, and message." },
+      { status: 400 }
+    );
+  }
+  // The name goes into the subject line; 254 is the longest deliverable address.
+  if (name.length > 200 || email.length > 254) {
+    return NextResponse.json(
+      { error: "That name or email is too long." },
       { status: 400 }
     );
   }

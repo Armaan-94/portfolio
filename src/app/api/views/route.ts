@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 
-export const runtime = "edge";
 /** A counter is never cacheable. */
 export const dynamic = "force-dynamic";
 
@@ -9,7 +8,7 @@ export const dynamic = "force-dynamic";
  *
  * Spoken to with plain fetch rather than a client library. The only operations
  * needed are INCR and GET, the Upstash REST shape for both is two lines, and a
- * dependency here would be pulled into the edge bundle for no benefit.
+ * dependency here would be pulled into the server bundle for no benefit.
  *
  * Both env-var spellings are accepted: Vercel's own KV integration injects
  * KV_REST_API_*, while a store connected straight from Upstash injects
@@ -37,6 +36,8 @@ async function redis(command: string[]): Promise<number | null> {
       },
       body: JSON.stringify(command),
       cache: "no-store",
+      // A stalled store must not hold the request open.
+      signal: AbortSignal.timeout(3000),
     });
     if (!res.ok) return null;
     const body: unknown = await res.json();

@@ -10,6 +10,21 @@ import type { NextConfig } from "next";
  * user-visible and wrong for everyone at once, a CDN caching "/" without
  * varying on the theme cookie.
  */
-const nextConfig: NextConfig = {};
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // SAMEORIGIN, not DENY: the theme switcher previews pages in an iframe.
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
+    ];
+  },
+};
 
 export default nextConfig;
