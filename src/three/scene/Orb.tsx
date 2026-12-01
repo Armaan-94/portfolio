@@ -3,6 +3,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import {
   createOrbMaterial,
   createOrbUniforms,
@@ -40,10 +41,17 @@ export function Orb({
 
   const uniforms = useMemo(() => createOrbUniforms(), []);
   const material = useMemo(() => createOrbMaterial(uniforms), [uniforms]);
-  const geometry = useMemo(
-    () => new THREE.IcosahedronGeometry(radius, detail),
-    [radius, detail]
-  );
+  const geometry = useMemo(() => {
+    // three builds this unindexed: every point is repeated about six times and
+    // the vertex shader reruns its noise for each copy. The shader derives
+    // everything from position, so drop the other attributes and share points.
+    const raw = new THREE.IcosahedronGeometry(radius, detail);
+    raw.deleteAttribute("normal");
+    raw.deleteAttribute("uv");
+    const shared = mergeVertices(raw);
+    raw.dispose();
+    return shared;
+  }, [radius, detail]);
 
   // Interaction state kept in refs so it never triggers React re-renders.
   const hovered = useRef(false);

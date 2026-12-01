@@ -86,7 +86,8 @@ void main(){
   vec3 bitangent = normalize(cross(vObjectNormal, tangent));
   float eps = 0.01;
 
-  vec3 displaced = displacedPosition(position);
+  float displacement = computeDisplacement(position);
+  vec3 displaced = position + vObjectNormal * displacement;
   vec3 posA = displacedPosition(position + tangent * eps);
   vec3 posB = displacedPosition(position + bitangent * eps);
 
@@ -94,7 +95,7 @@ void main(){
   // Keep normals pointing outward.
   if (dot(newNormal, vObjectNormal) < 0.0) newNormal = -newNormal;
 
-  vDisplacement = computeDisplacement(position);
+  vDisplacement = displacement;
 
   vec4 worldPos = modelMatrix * vec4(displaced, 1.0);
   vWorldPosition = worldPos.xyz;
