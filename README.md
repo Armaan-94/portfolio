@@ -14,13 +14,6 @@ contact form.
 
 </div>
 
-> [!NOTE]
-> **Screenshots & demo** — replace these placeholders with real captures:
-> `docs/media/hero.png`, `docs/media/demo.gif`. (Add the files and update the paths below.)
->
-> <!-- ![Hero](docs/media/hero.png) -->
-> <!-- ![Demo](docs/media/demo.gif) -->
-
 ---
 
 ## Overview
@@ -30,7 +23,7 @@ is a real-time WebGL scene (React Three Fiber) centred on a custom-shader
 "liquid glass" orb that reacts to the cursor and scroll; the rest of the page is
 fast, accessible, server-rendered content driven from a single content file.
 
-- **Live:** _add your Vercel URL here_
+- **Live:** <https://portfolio-taupe-nu-93.vercel.app>
 - **Contact:** the form sends real email through a serverless route (Resend).
 
 ## Features
@@ -131,6 +124,7 @@ The contact form needs these to actually send. Locally they live in
 |---|---|---|
 | `RESEND_API_KEY` | Yes (to send) | Resend API key. Without it, the form returns a friendly "email me directly" message. |
 | `CONTACT_TO_EMAIL` | No | Destination inbox. Defaults to the address in `src/content.ts`. |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | No | Redis REST store for the visit counter. `UPSTASH_REDIS_REST_URL` / `_TOKEN` also work. Without them the counter is hidden. |
 
 ```bash
 # .env.local
