@@ -23,6 +23,7 @@ export function CodingActivity() {
   // Live LeetCode data read from the committed snapshot; falls back gracefully.
   const data = getLeetCodeData();
   const { cells } = data;
+  const weeks = Math.ceil(cells.length / DAYS);
   const isLive = data.source === "live";
 
   const numbers = [
@@ -90,21 +91,26 @@ export function CodingActivity() {
 
             {/* heatmap */}
             <div>
-              <div className="overflow-x-auto pb-1">
+              <div className="overflow-x-auto pb-1 [container-type:inline-size]">
                 <Cascade
                   className="grid w-max gap-[3px]"
-                  style={{
-                    gridAutoColumns: "11px",
-                    gridAutoFlow: "column",
-                    gridTemplateRows: `repeat(${DAYS}, 11px)`,
-                  }}
+                  style={
+                    {
+                      // Cells fill the card, so a short period neither floats in
+                      // it nor scrolls on phones. Below 7px the row scrolls.
+                      "--cell": `clamp(7px, calc((100cqw - ${(weeks - 1) * 3}px) / ${weeks}), 20px)`,
+                      gridAutoColumns: "var(--cell)",
+                      gridAutoFlow: "column",
+                      gridTemplateRows: `repeat(${DAYS}, var(--cell))`,
+                    } as CSSProperties
+                  }
                   role="img"
                   aria-label={heatLabel}
                 >
                   {cells.map((level, i) => (
                     <span
                       key={i}
-                      className="h-[11px] w-[11px] rounded-[2px]"
+                      className="rounded-[2px]"
                       style={
                         {
                           backgroundColor: HEAT_COLORS[level],
