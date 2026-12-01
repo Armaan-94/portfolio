@@ -17,6 +17,20 @@ const CLOSE_MS = 180;
 const FRAME_W = 1280;
 const FRAME_H = 800;
 
+/** Smallest space left between the panel and the screen edge, in px. */
+const EDGE = 12;
+
+/**
+ * The panel hangs from the right edge of the dots, which pushes it off the left
+ * of a phone screen when the dots sit mid-nav. Slide it back into view.
+ */
+function keepOnScreen(panel: HTMLDivElement | null) {
+  if (!panel) return;
+  panel.style.right = "0px";
+  const { left } = panel.getBoundingClientRect();
+  if (left < EDGE) panel.style.right = `${left - EDGE}px`;
+}
+
 /**
  * Theme switcher: four dots in the nav, live preview on hover, commit on click.
  *
@@ -166,7 +180,12 @@ export function ThemeDots({ current }: { current: ThemeId }) {
       </button>
 
       {open ? (
-        <div className="theme-dots__panel" role="group" aria-label="Choose a theme">
+        <div
+          ref={keepOnScreen}
+          className="theme-dots__panel"
+          role="group"
+          aria-label="Choose a theme"
+        >
           <p className="theme-dots__title">Theme</p>
 
           {canHover ? (

@@ -33,7 +33,6 @@
   --color-danger: #fca5a5;
 
   /* Heatmap greens */
-  --color-hm-0: #161b22;
   --color-hm-1: #0e4429;
   --color-hm-2: #006d32;
   --color-hm-3: #26a641;
@@ -163,6 +162,22 @@ button {
 }
 
 /* Soft radial glow used behind the hero */
+/* The orb is brightest exactly where the identity sits, which left the eyebrow
+   and headline under 3:1. This holds a patch of page colour behind the words and
+   moves with them, so it still works once the bottom scrim has faded out. */
+.hero-copy::before {
+  content: "";
+  position: absolute;
+  inset: -6rem -12rem 3rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-canvas) 55%, transparent) 65%,
+    transparent
+  );
+}
+
 .hero-glow::before {
   content: "";
   position: absolute;

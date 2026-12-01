@@ -20,6 +20,15 @@
    @layer components, which utilities are allowed to override, exactly as they
    would for any other component class. */
 
+/* `body` resolves var(--font-sans) before any theme overrides it and its
+   children inherit that result, so the theme wrapper has to apply the family
+   itself. In the base layer so font utilities still win. */
+@layer base {
+  [data-theme] {
+    font-family: var(--font-sans);
+  }
+}
+
 /* ================================================================== */
 /*  manga - retro Japanese comic print                                 */
 /* ================================================================== */
