@@ -81,7 +81,10 @@ export async function POST(req: Request) {
   if (!apiKey) {
     console.error("[contact] RESEND_API_KEY is not set, cannot send email.");
     return NextResponse.json(
-      { error: "The form is not wired up yet. Please email me directly for now." },
+      {
+        error:
+          "The form is not wired up yet. Please email me directly for now.",
+      },
       { status: 503 }
     );
   }

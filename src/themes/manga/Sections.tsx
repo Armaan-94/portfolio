@@ -73,7 +73,11 @@ export function Masthead() {
                 a single colour with a transparent ground, so the red
                 screentone behind it reads through the paper areas the way a
                 tone sheet laid under a drawing does. */}
-            <Tone tone={0.34} ink="red" className="mx-auto w-full max-w-[15rem]">
+            <Tone
+              tone={0.34}
+              ink="red"
+              className="mx-auto w-full max-w-[15rem]"
+            >
               <div className="relative aspect-[4/5] overflow-hidden border-[3px] border-[var(--mg-pine)]">
                 <Image
                   src="/manga-portrait.png"
@@ -181,7 +185,10 @@ export function About() {
           <div>
             <p className="text-[1.125rem] leading-[1.75] font-medium">{lede}</p>
             {rest.map((p) => (
-              <p key={p.slice(0, 24)} className="mt-4 text-[1.0625rem] leading-[1.7]">
+              <p
+                key={p.slice(0, 24)}
+                className="mt-4 text-[1.0625rem] leading-[1.7]"
+              >
                 {p}
               </p>
             ))}
@@ -194,14 +201,16 @@ export function About() {
               <p className="mg-label text-[var(--mg-paper)]">In three words</p>
             </div>
             <ul className="mt-3 space-y-2">
-              {["Production first", "Typed and clean", "Backend depth"].map((w) => (
-                <li
-                  key={w}
-                  className="mg-check mg-display border-[2px] border-[var(--mg-pine)] px-3 py-2 text-sm text-[var(--mg-pine)]"
-                >
-                  {w}
-                </li>
-              ))}
+              {["Production first", "Typed and clean", "Backend depth"].map(
+                (w) => (
+                  <li
+                    key={w}
+                    className="mg-check mg-display border-[2px] border-[var(--mg-pine)] px-3 py-2 text-sm text-[var(--mg-pine)]"
+                  >
+                    {w}
+                  </li>
+                )
+              )}
             </ul>
             <p className="mg-label mt-4 text-[var(--mg-indigo)]">
               {education.degree}
@@ -239,7 +248,11 @@ export function Chapters() {
               className="grid gap-x-5 gap-y-3 px-4 py-5 sm:grid-cols-[4.5rem_1fr] sm:px-5"
             >
               <div>
-                <Tone tone={0.42} ink="blue" className="grid h-14 w-14 place-items-center border-[2.5px] border-[var(--mg-indigo)]">
+                <Tone
+                  tone={0.42}
+                  ink="blue"
+                  className="grid h-14 w-14 place-items-center border-[2.5px] border-[var(--mg-indigo)]"
+                >
                   <span className="mg-display text-[1.6rem] text-[var(--mg-indigo)]">
                     {String(i + 1).padStart(2, "0")}
                   </span>
@@ -308,7 +321,11 @@ export function Catalogue() {
             const wide = i === 0 || i === projects.length - 1;
             return (
               <li key={p.title} className={wide ? "sm:col-span-2" : undefined}>
-                <Panel ink={ink} className="h-full" bodyClassName="flex h-full flex-col">
+                <Panel
+                  ink={ink}
+                  className="h-full"
+                  bodyClassName="flex h-full flex-col"
+                >
                   <div className="flex items-start justify-between gap-3">
                     <p className="mg-label text-[var(--color-muted)]">
                       {p.category}
@@ -425,7 +442,10 @@ export function Practice() {
             { v: data.streak, l: "Longest streak" },
             { v: data.submissionsPastYear, l: "Submissions" },
           ].map((f) => (
-            <div key={f.l} className="border-[2px] border-[var(--mg-pine)] px-3 py-3">
+            <div
+              key={f.l}
+              className="border-[2px] border-[var(--mg-pine)] px-3 py-3"
+            >
               <dd className="mg-display text-[clamp(1.5rem,3.4vw,2.25rem)] text-[var(--mg-verm)]">
                 {f.v}
               </dd>

@@ -9,11 +9,7 @@ import {
 } from "@/content";
 import { getLeetCodeData } from "@/lib/leetcode";
 import { AsciiPortrait } from "./AsciiPortrait";
-import {
-  OrbitDiagram,
-  ProjectDisc,
-  SignalTrace,
-} from "./Instruments";
+import { OrbitDiagram, ProjectDisc, SignalTrace } from "./Instruments";
 
 /** Every section is a module in one continuous frame, marked off by a rule. */
 function Panel({
@@ -139,7 +135,11 @@ export function Hero() {
 
 export function About() {
   return (
-    <Panel id="about" label="01 / Personnel" corner="Logarithmic view / not to scale">
+    <Panel
+      id="about"
+      label="01 / Personnel"
+      corner="Logarithmic view / not to scale"
+    >
       <div className="grid gap-9 lg:grid-cols-2 lg:gap-12">
         <div>
           {profile.about.map((para) => (
@@ -219,9 +219,7 @@ export function OperationsLog() {
                     </li>
                   ))}
                 </ul>
-                <p className="wy-micro mt-3">
-                  Stack: {job.stack.join(" · ")}
-                </p>
+                <p className="wy-micro mt-3">Stack: {job.stack.join(" · ")}</p>
               </div>
             </div>
           </details>
@@ -234,7 +232,11 @@ export function OperationsLog() {
 export function SystemsArray() {
   const widest = Math.max(...skills.map((g) => g.items.length));
   return (
-    <Panel id="skills" label="04 / Systems array" corner={`${skills.length} subsystems`}>
+    <Panel
+      id="skills"
+      label="04 / Systems array"
+      corner={`${skills.length} subsystems`}
+    >
       <div className="border-t border-[var(--wy-line)]">
         <div className="wy-micro grid grid-cols-[2.5rem_1fr_3rem] gap-3 border-b border-[var(--wy-line)] py-2 sm:grid-cols-[2.5rem_11rem_1fr_3rem_6rem]">
           <span>Sys</span>
@@ -277,7 +279,11 @@ export function SystemsArray() {
 
 export function Catalogue() {
   return (
-    <Panel id="projects" label="03 / Catalogue" corner={`${projects.length} bodies`}>
+    <Panel
+      id="projects"
+      label="03 / Catalogue"
+      corner={`${projects.length} bodies`}
+    >
       <ol className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
         {projects.map((p, i) => (
           <li key={p.title} className="flex flex-col">
@@ -319,7 +325,6 @@ export function Catalogue() {
           </li>
         ))}
       </ol>
-
     </Panel>
   );
 }
@@ -332,7 +337,11 @@ export function Signal() {
   ).toFixed(2);
 
   return (
-    <Panel id="coding" label="05 / Signal" corner="Leetcode submission telemetry">
+    <Panel
+      id="coding"
+      label="05 / Signal"
+      corner="Leetcode submission telemetry"
+    >
       <SignalTrace counts={data.counts} />
 
       <dl className="mt-7 grid grid-cols-2 gap-px border border-[var(--wy-line)] bg-[var(--wy-line)] sm:grid-cols-3 lg:grid-cols-6">

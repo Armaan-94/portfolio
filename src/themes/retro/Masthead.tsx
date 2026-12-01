@@ -18,7 +18,13 @@ import { profile } from "@/content";
  * split version is aria-hidden.
  */
 /** One line of the masthead, tracked out to fill the block. */
-function FlushLine({ text, className = "" }: { text: string; className?: string }) {
+function FlushLine({
+  text,
+  className = "",
+}: {
+  text: string;
+  className?: string;
+}) {
   return (
     <span
       aria-hidden

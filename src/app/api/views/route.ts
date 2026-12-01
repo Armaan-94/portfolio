@@ -56,7 +56,7 @@ async function redis(command: string[]): Promise<number | null> {
 function payload(views: number | null) {
   return NextResponse.json(
     { configured: URL_ != null && TOKEN != null, views },
-    { headers: { "Cache-Control": "no-store" } },
+    { headers: { "Cache-Control": "no-store" } }
   );
 }
 
