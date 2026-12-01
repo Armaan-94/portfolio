@@ -4,6 +4,7 @@ import { useState } from "react";
 import { nav, profile } from "@/content";
 import { useScrollSpy } from "@/lib/useScrollSpy";
 import { ThemeDots } from "@/components/shared/ThemeDots";
+import { useDismissMenu } from "@/lib/useDismissMenu";
 
 const IDS = ["hero", ...nav.map((n) => n.href.slice(1))];
 
@@ -47,6 +48,7 @@ const GLYPHS: Record<string, React.ReactNode> = {
 export function WeylandNav() {
   const active = useScrollSpy(IDS);
   const [open, setOpen] = useState(false);
+  useDismissMenu(open, setOpen);
 
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--wy-line)] bg-[var(--wy-ground)]">
@@ -56,7 +58,7 @@ export function WeylandNav() {
       >
         <a
           href="#hero"
-          aria-label={`${profile.name}, back to top`}
+          aria-label={`AP, ${profile.name}, back to top`}
           className="flex items-center border-r border-[var(--wy-line)] px-4 text-sm tracking-[0.2em]"
         >
           AP

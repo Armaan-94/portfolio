@@ -4,6 +4,7 @@ import { useState } from "react";
 import { nav, profile } from "@/content";
 import { useScrollSpy } from "@/lib/useScrollSpy";
 import { ThemeDots } from "@/components/shared/ThemeDots";
+import { useDismissMenu } from "@/lib/useDismissMenu";
 
 const IDS = ["hero", ...nav.map((n) => n.href.slice(1))];
 
@@ -15,6 +16,7 @@ const IDS = ["hero", ...nav.map((n) => n.href.slice(1))];
 export function RetroNav() {
   const active = useScrollSpy(IDS);
   const [open, setOpen] = useState(false);
+  useDismissMenu(open, setOpen);
 
   return (
     <header className="sticky top-0 z-50 border-b-2 border-[var(--rt-cream)] bg-[var(--rt-char)]">
@@ -25,7 +27,7 @@ export function RetroNav() {
         <a
           href="#hero"
           className="rt-display text-2xl text-[var(--rt-cream)]"
-          aria-label={`${profile.name}, back to top`}
+          aria-label={`AP, ${profile.name}, back to top`}
         >
           A<span className="text-[var(--rt-brick-txt)]">P</span>
         </a>

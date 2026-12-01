@@ -4,6 +4,7 @@ import { useState } from "react";
 import { nav, profile } from "@/content";
 import { useScrollSpy } from "@/lib/useScrollSpy";
 import { ThemeDots } from "@/components/shared/ThemeDots";
+import { useDismissMenu } from "@/lib/useDismissMenu";
 
 const IDS = ["hero", ...nav.map((n) => n.href.slice(1))];
 
@@ -15,6 +16,7 @@ const IDS = ["hero", ...nav.map((n) => n.href.slice(1))];
 export function MangaNav() {
   const active = useScrollSpy(IDS);
   const [open, setOpen] = useState(false);
+  useDismissMenu(open, setOpen);
 
   return (
     <header className="sticky top-0 z-50 border-b-[2.5px] border-[var(--mg-pine)] bg-[var(--mg-paper)]">
@@ -24,10 +26,10 @@ export function MangaNav() {
       >
         <a
           href="#hero"
-          aria-label={`${profile.name}, back to top`}
+          aria-label={`A Punia, ${profile.name}, back to top`}
           className="mg-display flex items-baseline gap-2 text-[1.35rem] text-[var(--mg-pine)]"
         >
-          <span className="text-[var(--mg-verm)]">A</span>
+          <span className="text-[var(--mg-verm)]">A</span>{" "}
           <span>Punia</span>
         </a>
 

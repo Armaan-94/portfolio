@@ -121,7 +121,7 @@ export function Hero() {
         className="hero-scrim pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-1/2"
         style={{
           background:
-            "linear-gradient(to top, var(--color-base) 8%, color-mix(in srgb, var(--color-base) 55%, transparent) 45%, transparent 100%)",
+            "linear-gradient(to top, var(--color-canvas) 8%, color-mix(in srgb, var(--color-canvas) 55%, transparent) 45%, transparent 100%)",
         }}
       />
 
@@ -132,7 +132,7 @@ export function Hero() {
           initial="hidden"
           animate="show"
           style={reduce ? undefined : { x: sx, y: sy }}
-          className="flex flex-col items-center"
+          className="hero-copy relative flex flex-col items-center"
         >
           <motion.div
             variants={item}
@@ -141,7 +141,7 @@ export function Hero() {
             <span className="font-mono text-xs tracking-[0.25em] text-cyan uppercase">
               {profile.eyebrow}
             </span>
-            <span className="glass-premium inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] text-muted">
+            <span className="glass-premium inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] text-body">
               <MapPinIcon width={12} height={12} />
               {profile.location}
             </span>

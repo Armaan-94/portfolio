@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { nav, profile } from "@/content";
 import { GitHubIcon, LinkedInIcon, MenuIcon, CloseIcon, DocIcon } from "./Icons";
 import { ThemeDots } from "@/components/shared/ThemeDots";
+import { useDismissMenu } from "@/lib/useDismissMenu";
 
 // "coding" is deliberately absent from the nav links but is still a section on
 // the page, so the observer has to watch it or the active indicator sticks on
@@ -15,6 +16,7 @@ export function Nav() {
   const [active, setActive] = useState("hero");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  useDismissMenu(open, setOpen);
   const reduce = useReducedMotion();
 
   // Track which section is in view for the active indicator.
@@ -55,7 +57,8 @@ export function Nav() {
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
         scrolled
           ? "border-b border-hairline bg-canvas/80 backdrop-blur-md"
-          : "border-b border-transparent"
+          : // At rest the links sit on top of the orb, so they need their own ground.
+            "border-b border-transparent bg-gradient-to-b from-canvas/95 via-canvas/75 to-transparent bg-origin-border"
       }`}
     >
       {/* Reading progress. Scroll-driven and compositor-only where supported;
@@ -72,7 +75,7 @@ export function Nav() {
         <a
           href="#hero"
           className="group flex items-center gap-2.5"
-          aria-label={`${profile.name}, back to top`}
+          aria-label={`AP, ${profile.name}, back to top`}
         >
           <span className="grid h-9 w-9 place-items-center rounded-lg border border-hairline bg-surface font-mono text-sm font-semibold text-ink transition-colors group-hover:border-indigo">
             AP
@@ -91,7 +94,7 @@ export function Nav() {
                 <a
                   href={item.href}
                   className={`relative rounded-md px-3 py-2 text-sm transition-colors ${
-                    isActive ? "text-ink" : "text-muted hover:text-body"
+                    isActive ? "text-ink" : "text-body hover:text-ink"
                   }`}
                 >
                   {item.label}
@@ -123,7 +126,7 @@ export function Nav() {
             target="_blank"
             rel="noreferrer noopener"
             aria-label="GitHub"
-            className="grid h-11 w-11 place-items-center rounded-md text-muted transition-colors hover:bg-surface hover:text-ink sm:h-9 sm:w-9"
+            className="grid h-11 w-11 place-items-center rounded-md text-body transition-colors hover:bg-surface hover:text-ink sm:h-9 sm:w-9"
           >
             <GitHubIcon width={18} height={18} />
           </a>
@@ -132,7 +135,7 @@ export function Nav() {
             target="_blank"
             rel="noreferrer noopener"
             aria-label="LinkedIn"
-            className="grid h-11 w-11 place-items-center rounded-md text-muted transition-colors hover:bg-surface hover:text-ink sm:h-9 sm:w-9"
+            className="grid h-11 w-11 place-items-center rounded-md text-body transition-colors hover:bg-surface hover:text-ink sm:h-9 sm:w-9"
           >
             <LinkedInIcon width={18} height={18} />
           </a>

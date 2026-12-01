@@ -63,7 +63,9 @@ export function Masthead() {
 
             {/* Rules, not buttons. A magnetic gloss button is a genre error in
                 a screen print, so the affordance is an underline that draws in. */}
-            <div className="mt-8 flex flex-wrap items-center gap-x-9 gap-y-4">
+            {/* Stacked on phones: the fallback face is wider than Anton, and a
+                single row would wrap and then snap back when the font loads. */}
+            <div className="mt-8 flex flex-col items-start gap-x-9 gap-y-4 sm:flex-row sm:flex-wrap sm:items-center">
               <a
                 href="#projects"
                 className="rt-rule-link rt-display pb-1 text-[1.5rem] text-[var(--rt-cream)]"

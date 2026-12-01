@@ -48,11 +48,13 @@ export function Comms() {
           <div className="mt-7 space-y-2">
             <a
               href={`mailto:${profile.email}`}
-              className="wy-row flex items-baseline gap-3 border-b border-[var(--wy-line)] pb-1.5 text-sm"
+              // Wraps on narrow phones: the address is one unbreakable word and
+              // would otherwise widen the whole page.
+              className="wy-row flex flex-wrap items-baseline gap-x-3 border-b border-[var(--wy-line)] pb-1.5 text-sm"
             >
               <span className="wy-micro">Email</span>
               <span aria-hidden className="wy-leader" />
-              <span className="tracking-[0.06em] uppercase">
+              <span className="ml-auto min-w-0 tracking-[0.06em] uppercase [overflow-wrap:anywhere]">
                 {profile.email}
               </span>
             </a>

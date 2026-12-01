@@ -9,7 +9,7 @@ import {
   skills,
   leetcode,
 } from "@/content";
-import { getLeetCodeData, WEEKS, DAYS } from "@/lib/leetcode";
+import { getLeetCodeData, DAYS } from "@/lib/leetcode";
 import { Panel, Ribbon, Stamp, Arrows, Tone } from "./Panels";
 
 /* ------------------------------------------------------------------ */
@@ -159,7 +159,7 @@ export function Disciplines() {
           <p className="mg-display text-[clamp(1.1rem,2.2vw,1.5rem)] text-[var(--mg-pine)]">
             {c.top}
           </p>
-          <p className="mg-display text-[clamp(1.1rem,2.2vw,1.5rem)] text-[var(--mg-verm)]">
+          <p className="mg-display text-[clamp(1.1rem,2.2vw,1.5rem)] text-[var(--mg-verm-ink)]">
             {c.bottom}
           </p>
         </div>
@@ -422,7 +422,7 @@ export function Practice() {
           {[
             { v: data.solved, l: "Solved" },
             { v: data.activeDays, l: "Active days" },
-            { v: data.streak, l: "Day streak" },
+            { v: data.streak, l: "Longest streak" },
             { v: data.submissionsPastYear, l: "Submissions" },
           ].map((f) => (
             <div key={f.l} className="border-[2px] border-[var(--mg-pine)] px-3 py-3">
@@ -438,7 +438,7 @@ export function Practice() {
           <div
             className="grid w-max gap-[2px]"
             style={{
-              gridTemplateColumns: `repeat(${WEEKS}, 9px)`,
+              gridAutoColumns: "9px",
               gridAutoFlow: "column",
               gridTemplateRows: `repeat(${DAYS}, 9px)`,
             }}
@@ -461,11 +461,15 @@ export function Practice() {
           </div>
         </div>
 
+        {data.period && (
+          <p className="mg-label mt-3 text-[var(--mg-pine)]">{data.period}</p>
+        )}
+
         <a
           href={leetcode.url}
           target="_blank"
           rel="noreferrer noopener"
-          className="mg-label mt-4 inline-block text-[var(--mg-indigo)] underline decoration-2 underline-offset-4"
+          className="mg-label mt-4 mr-4 inline-block text-[var(--mg-indigo)] underline decoration-2 underline-offset-4"
         >
           LeetCode profile &#8599;
         </a>
