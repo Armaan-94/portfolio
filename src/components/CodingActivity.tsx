@@ -1,19 +1,23 @@
 import type { CSSProperties } from "react";
 
 import { leetcode } from "@/content";
-import { getLeetCodeData, WEEKS, DAYS } from "@/lib/leetcode";
+import { getLeetCodeData, DAYS } from "@/lib/leetcode";
 import { Section } from "./Section";
 import { Reveal } from "./Reveal";
 import { Cascade } from "./Cascade";
 import { LeetCodeIcon, ExternalIcon } from "./Icons";
 
 const HEAT_COLORS = [
-  "var(--color-hm-0)",
+  "transparent",
   "var(--color-hm-1)",
   "var(--color-hm-2)",
   "var(--color-hm-3)",
   "var(--color-hm-4)",
 ];
+
+// An empty day is a grey outline, not a filled block.
+const EMPTY_RING =
+  "inset 0 0 0 1px color-mix(in srgb, var(--color-muted) 30%, transparent)";
 
 export function CodingActivity() {
   // Live LeetCode data read from the committed snapshot; falls back gracefully.
@@ -30,10 +34,10 @@ export function CodingActivity() {
 
   const subtitle =
     `${data.submissionsPastYear} submissions in the past year` +
-    (data.streak > 0 ? ` · ${data.streak}-day streak` : "");
+    (data.streak > 0 ? ` · longest streak ${data.streak} days` : "");
 
   const heatLabel = isLive
-    ? `LeetCode submission heatmap: ${data.activeDays} active days in the past year`
+    ? `LeetCode submission heatmap, ${data.period}: ${data.activeDays} active days`
     : `Illustrative submission heatmap, roughly ${data.activeDays} active days`;
 
   return (
@@ -90,7 +94,7 @@ export function CodingActivity() {
                 <Cascade
                   className="grid w-max gap-[3px]"
                   style={{
-                    gridTemplateColumns: `repeat(${WEEKS}, 11px)`,
+                    gridAutoColumns: "11px",
                     gridAutoFlow: "column",
                     gridTemplateRows: `repeat(${DAYS}, 11px)`,
                   }}
@@ -104,6 +108,7 @@ export function CodingActivity() {
                       style={
                         {
                           backgroundColor: HEAT_COLORS[level],
+                          boxShadow: level === 0 ? EMPTY_RING : undefined,
                           "--i": i,
                         } as CSSProperties
                       }
@@ -111,9 +116,9 @@ export function CodingActivity() {
                   ))}
                 </Cascade>
               </div>
-              <div className="mt-3 flex items-center justify-between">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-[11px] text-faint">
-                  {leetcode.badge}
+                  {[data.period, leetcode.badge].filter(Boolean).join(" · ")}
                 </span>
                 <div className="flex items-center gap-1.5 font-mono text-[11px] text-faint">
                   Less
@@ -121,7 +126,10 @@ export function CodingActivity() {
                     <span
                       key={i}
                       className="h-[11px] w-[11px] rounded-[2px]"
-                      style={{ backgroundColor: c }}
+                      style={{
+                        backgroundColor: c,
+                        boxShadow: i === 0 ? EMPTY_RING : undefined,
+                      }}
                     />
                   ))}
                   More

@@ -17,9 +17,8 @@ import snapshot from "@/data/leetcode.json";
  * figures in `content.ts`, so the section can never break.
  */
 
-// Exported because the grid shape is the renderer's business too, and two
-// copies of "53" drift. CodingActivity used to declare its own pair.
-export const WEEKS = 53;
+// DAYS is exported because the renderers lay the grid out in rows of it.
+const WEEKS = 53;
 export const DAYS = 7;
 const TOTAL = WEEKS * DAYS;
 
@@ -31,8 +30,10 @@ export type LeetCodeData = {
   activeDays: number;
   streak: number;
   submissionsPastYear: number;
-  /** WEEKS*DAYS heat levels (0..4), column-major, row 0 = Sunday. */
+  /** Heat levels (0..4) in whole weeks, column-major, row 0 = Sunday. */
   cells: number[];
+  /** Months covered by `cells`, e.g. "Dec 2025 – Apr 2026"; "" if unknown. */
+  period: string;
   /**
    * The raw per-day submission counts behind `cells`, same order and length.
    * Buckets are lossy, and a waveform needs the real amplitude rather than a
@@ -61,8 +62,9 @@ function levelFor(count: number): number {
   return 4;
 }
 
-// LeetCode's calendar is { unixSeconds: count }. Turn it into a 53x7 grid that
-// ends on the current week (row 0 = Sunday, column-major), plus a past-year sum.
+// LeetCode's calendar is { unixSeconds: count }. Turn it into a week grid
+// (row 0 = Sunday, column-major) drawn from the last 53 weeks, plus a past-year
+// sum.
 function gridFromCalendar(calendar: Record<string, number>) {
   const byDay = new Map<string, number>();
   for (const [ts, count] of Object.entries(calendar)) {
@@ -91,7 +93,29 @@ function gridFromCalendar(calendar: Record<string, number>) {
     if (cursor >= yearAgo && cursor <= today) submissionsPastYear += count;
     cursor.setUTCDate(cursor.getUTCDate() + 1);
   }
-  return { cells, counts, submissionsPastYear };
+  // Show only the weeks between the first and last submission: a long empty run
+  // on either side says nothing, and `period` states which dates are shown.
+  const first = counts.findIndex((c) => c > 0);
+  if (first === -1) return { cells, counts, submissionsPastYear, period: "" };
+  let last = TOTAL - 1;
+  while (counts[last] === 0) last--;
+  const from = first - (first % DAYS);
+  const to = last - (last % DAYS) + DAYS;
+  const monthOf = (index: number) => {
+    const day = new Date(start);
+    day.setUTCDate(start.getUTCDate() + index);
+    return day.toLocaleDateString("en-GB", {
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+  };
+  return {
+    cells: cells.slice(from, to),
+    counts: counts.slice(from, to),
+    submissionsPastYear,
+    period: `${monthOf(first)} – ${monthOf(last)}`,
+  };
 }
 
 // One representative count per heat level, chosen so levelFor() round-trips to
@@ -137,6 +161,7 @@ function fallback(): LeetCodeData {
     submissionsPastYear: leetcode.submissionsPastYear,
     cells,
     counts,
+    period: "",
     source: "fallback",
   };
 }
@@ -147,7 +172,9 @@ export function getLeetCodeData(): LeetCodeData {
     return fallback();
   }
 
-  const { cells, counts, submissionsPastYear } = gridFromCalendar(snap.calendar);
+  const { cells, counts, submissionsPastYear, period } = gridFromCalendar(
+    snap.calendar
+  );
   return {
     solved: snap.solved,
     easy: snap.easy,
@@ -158,6 +185,7 @@ export function getLeetCodeData(): LeetCodeData {
     submissionsPastYear,
     cells,
     counts,
+    period,
     source: "live",
   };
 }

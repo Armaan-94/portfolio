@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { leetcode } from "@/content";
-import { getLeetCodeData, WEEKS, DAYS } from "@/lib/leetcode";
+import { getLeetCodeData, DAYS } from "@/lib/leetcode";
 
 /**
  * Coding activity as a letterpress dot matrix.
@@ -25,11 +25,11 @@ export function DotMatrix() {
   const figures = [
     { value: data.solved, label: "Problems solved" },
     { value: data.activeDays, label: "Active days" },
-    { value: data.streak, label: "Day streak" },
+    { value: data.streak, label: "Longest streak" },
     { value: data.submissionsPastYear, label: "Submissions, past year" },
   ];
 
-  const heatLabel = `LeetCode submission activity over the past year: ${data.activeDays} active days, ${data.solved} problems solved.`;
+  const heatLabel = `LeetCode submission activity ${data.period}: ${data.activeDays} active days, ${data.solved} problems solved.`;
 
   return (
     <section
@@ -43,7 +43,7 @@ export function DotMatrix() {
             The <span className="text-[var(--rt-brick-txt)]">practice</span>
           </h2>
           <p className="rt-caption text-[var(--rt-cream-2)]">
-            {leetcode.badge}
+            {[data.period, leetcode.badge].filter(Boolean).join(" · ")}
           </p>
         </div>
 
@@ -65,7 +65,7 @@ export function DotMatrix() {
           <div
             className="grid w-max gap-[3px]"
             style={{
-              gridTemplateColumns: `repeat(${WEEKS}, 10px)`,
+              gridAutoColumns: "10px",
               gridAutoFlow: "column",
               gridTemplateRows: `repeat(${DAYS}, 10px)`,
             }}
