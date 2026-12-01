@@ -186,9 +186,10 @@ html:has([data-theme="default"]) {
     background-color: var(--color-graphite-2);
   }
 
-  /* Text link with a full-height touch target. */
+  /* Text link with a full-size touch target, however short the label. */
   .ap-link {
     display: inline-flex;
+    min-width: 2.75rem;
     min-height: 2.75rem;
     align-items: center;
     gap: 0.5rem;
