@@ -195,7 +195,7 @@ export function Comms() {
 
 export function WeylandFooter() {
   return (
-    <footer className="wy-micro grid gap-1.5 px-4 py-6 sm:px-6">
+    <footer className="wy-micro grid gap-1.5 px-4 pt-6 pb-24 sm:px-6">
       <p>Ship syslink: active &middot; {profile.location}</p>
       <p>Availability: open to software engineering roles from 2026</p>
       <p>

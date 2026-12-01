@@ -1,6 +1,8 @@
 import type { Viewport } from "next";
 import { Nav } from "@/components/Nav";
 import { Hero } from "@/components/Hero";
+import { SeamHero } from "@/components/seam/SeamHero";
+import { seamFontVars } from "@/components/seam/fonts";
 import { Metrics } from "@/components/Metrics";
 import { Projects } from "@/components/Projects";
 import { Experience } from "@/components/Experience";
@@ -27,10 +29,10 @@ export const viewport: Viewport = {
  */
 export default function Home() {
   return (
-    <ThemeShell theme="default" fontVars={defaultFontVars}>
+    <ThemeShell theme="default" fontVars={`${defaultFontVars} ${seamFontVars}`}>
       <Nav />
       <main id="content">
-        <Hero />
+        <SeamHero base={<Hero />} copy={<Hero copy />} />
         <Metrics />
         <Projects />
         <Experience />

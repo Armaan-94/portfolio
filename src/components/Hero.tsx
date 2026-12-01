@@ -6,12 +6,21 @@ import { HeroObject } from "./HeroObject";
 /** Order of a headline line in the load sequence. */
 const line = (i: number) => ({ "--i": i }) as CSSProperties;
 
-export function Hero() {
+/**
+ * The home hero.
+ *
+ * `copy` draws the same markup for the seam, to sit under the other designs'
+ * colours and type: no id and no heading (the page has one of each), and the
+ * right column left open for the shared 3D form, which the seam places from
+ * the measured position of the real one.
+ */
+export function Hero({ copy = false }: { copy?: boolean }) {
   const country = profile.location.split(", ").at(-1);
+  const Title = copy ? "p" : "h1";
 
   return (
     <section
-      id="hero"
+      id={copy ? undefined : "hero"}
       className="flex min-h-svh items-center pt-16 md:pt-18 lg:pt-20"
     >
       <div className="ap-wrap grid items-center gap-12 py-10 lg:grid-cols-12 lg:gap-8">
@@ -21,13 +30,15 @@ export function Hero() {
             {profile.title} / {country}
           </p>
 
-          <h1 className="ap-hero-title ap-settle mt-6">
+          <Title
+            className={`ap-hero-title ap-settle mt-6${copy ? " text-ink" : ""}`}
+          >
             <span>Building </span>
             <span style={line(1)}>what comes </span>
             <span style={line(2)} className="text-coral">
               next.
             </span>
-          </h1>
+          </Title>
 
           <p className="mt-8 font-display text-xl font-bold tracking-tight text-ink uppercase">
             {profile.name}
@@ -60,9 +71,7 @@ export function Hero() {
           </p>
         </div>
 
-        <div className="lg:col-span-5">
-          <HeroObject />
-        </div>
+        <div className="lg:col-span-5">{copy ? null : <HeroObject />}</div>
       </div>
     </section>
   );

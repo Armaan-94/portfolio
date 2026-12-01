@@ -1,4 +1,4 @@
-import { Zen_Kaku_Gothic_New, Zen_Old_Mincho } from "next/font/google";
+import localFont from "next/font/local";
 
 /**
  * Both faces are by Japanese foundries, which is the point.
@@ -10,21 +10,33 @@ import { Zen_Kaku_Gothic_New, Zen_Old_Mincho } from "next/font/google";
  * Mincho is a traditional mincho that carries the vintage-print register for
  * labels and stamps.
  *
- * Only the latin subset is requested, so none of the CJK weight is downloaded.
- * preload:false because these are used on /manga alone.
+ * The files are local (typeface/, Latin only, OFL) rather than next/font/google:
+ * for a Japanese family that loader writes an @font-face rule for every CJK
+ * slice, about 850 of them and 224KB of compressed render-blocking CSS, for a
+ * page set in English. The few Japanese marks use the system face.
+ *
+ * preload:false so no page pays for them before it needs them.
  */
-export const zenKaku = Zen_Kaku_Gothic_New({
+export const zenKaku = localFont({
   variable: "--font-zen-kaku",
-  subsets: ["latin"],
-  weight: ["400", "500", "700", "900"],
+  src: [
+    { path: "./typeface/zen-kaku-400.woff2", weight: "400" },
+    { path: "./typeface/zen-kaku-500.woff2", weight: "500" },
+    { path: "./typeface/zen-kaku-700.woff2", weight: "700" },
+    { path: "./typeface/zen-kaku-900.woff2", weight: "900" },
+  ],
   display: "swap",
   preload: false,
 });
 
-export const zenMincho = Zen_Old_Mincho({
+export const zenMincho = localFont({
   variable: "--font-zen-mincho",
-  subsets: ["latin"],
-  weight: ["400", "700", "900"],
+  src: [
+    { path: "./typeface/zen-old-mincho-400.woff2", weight: "400" },
+    { path: "./typeface/zen-old-mincho-700.woff2", weight: "700" },
+    { path: "./typeface/zen-old-mincho-900.woff2", weight: "900" },
+  ],
+  adjustFontFallback: "Times New Roman",
   display: "swap",
   preload: false,
 });

@@ -1,13 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useMedia } from "@/lib/useMedia";
 import { THEMES, type ThemeId } from "@/themes/registry";
 
 /** Matches the veil animation in globals.css. */
 const VEIL_MS = 220;
-/** Grace period so the pointer can cross the gap from dots to panel. */
-const CLOSE_MS = 180;
 
 /**
  * The preview renders a real page at a desktop width and is scaled down, so
@@ -17,121 +15,52 @@ const CLOSE_MS = 180;
 const FRAME_W = 1280;
 const FRAME_H = 800;
 
-/** Smallest space left between the panel and the screen edge, in px. */
-const EDGE = 12;
-
 /**
- * The panel hangs from the right edge of the dots, which pushes it off the left
- * of a phone screen when the dots sit mid-nav. Slide it back into view.
- */
-function keepOnScreen(panel: HTMLDivElement | null) {
-  if (!panel) return;
-  panel.style.right = "0px";
-  const { left } = panel.getBoundingClientRect();
-  if (left < EDGE) panel.style.right = `${left - EDGE}px`;
-}
-
-/**
- * Theme switcher: four dots in the nav, live preview on hover, commit on click.
+ * Theme switcher: a labelled bar fixed to the bottom of the other designs (the
+ * home page does not render it), with every name written out. One click switches; a mouse also gets a live preview.
  *
- * This replaced a peeled page corner. The peel was fixed to the viewport and,
- * by design, painted the NEXT theme's ground and ink, which meant every page
- * permanently carried a patch of a foreign palette and sat on top of its own
- * footer. "Show what is underneath" and "do not disturb this theme" turned out
- * to be the same knob turned opposite ways. Nothing here is visible until you
- * point at it, and everything that is visible is drawn from the CURRENT
- * theme's tokens, so an unopened switcher cannot clash with anything.
+ * This replaced four unlabelled dots in each header, which people did not read
+ * as a control. The bar is drawn from the CURRENT theme's tokens, so it cannot
+ * clash with the page it sits on.
  *
  * WHY THE PREVIEW IS AN IFRAME. The themes are not skins. Each is a separate
  * statically prerendered route with its own components, its own section order
- * and its own markup, so there is no palette of Manga that could be painted
- * onto Weyland's layout: previewing the real thing means rendering the real
- * route. One frame is alive at a time and its src is swapped, which bounds the
- * cost to a single extra document no matter how long someone browses the list.
- * The pages are static and CDN-cached, so a second look is instant.
- *
- * Under the frame sits that theme's ground colour, painted immediately. A
- * preview therefore resolves palette-first and then fills in, instead of
- * flashing blank.
+ * and its own markup, so previewing one means rendering the real route. Only
+ * one frame is alive at a time, and each theme gets a fresh element, because
+ * changing the src of a live frame adds a step to the Back button.
  */
-/**
- * Every dot is the same object: a disc split on the diagonal, the theme's
- * ground on one side and its signature colour on the other, under an
- * identical hairline ring.
- *
- * Three of the four grounds are dark because three of the four themes are;
- * Manga is the only light one. That asymmetry is the dot doing its job, not a
- * defect.
- *
- * An earlier version filled with the ground and ringed with the accent, which
- * looked uniform in the stylesheet and was not on screen: Manga's cream ground
- * read as a solid light disc while the three dark-ground themes read as hollow
- * rings, because their fill vanished into the panel behind them. Picking one
- * channel instead does not work either. Three of the four grounds are dark,
- * and the default's coral, Manga's vermillion and Retro's brick are close
- * neighbours, so neither ground nor accent alone separates all four. Showing
- * both does, and keeps every dot structurally identical.
- */
-function dotStyle(ground: string, signature: string) {
-  return {
-    backgroundImage: `linear-gradient(135deg, ${ground} 0 50%, ${signature} 50% 100%)`,
-  };
-}
-
 export function ThemeDots({ current }: { current: ThemeId }) {
-  const [open, setOpen] = useState(false);
-  const [preview, setPreview] = useState<ThemeId>(current);
-  const [loaded, setLoaded] = useState<ThemeId | null>(null);
+  const [preview, setPreview] = useState<ThemeId | null>(null);
   const [leaving, setLeaving] = useState<ThemeId | null>(null);
 
-  const rootRef = useRef<HTMLDivElement>(null);
-  const closeTimer = useRef<number | null>(null);
-
-  // No hover on a touch screen, so there is nothing to preview with: the panel
-  // becomes a plain labelled list and the frame is never mounted at all. That
-  // is a deliberate saving, not a fallback - it keeps a phone from fetching a
-  // second full document to show a thumbnail nobody asked for.
+  // No hover on a touch screen, so the frame is never mounted there: a phone
+  // does not fetch a second full document for a thumbnail nobody asked for.
   const canHover = useMedia("(hover: hover) and (pointer: fine)", false);
 
-  const cancelClose = useCallback(() => {
-    if (closeTimer.current !== null) {
-      window.clearTimeout(closeTimer.current);
-      closeTimer.current = null;
-    }
-  }, []);
-
-  // Closing also abandons whatever was being previewed, so the frame shows the
-  // page you are actually on next time it opens. Done here rather than in an
-  // effect watching `open`: the React Compiler rules reject setState inside an
-  // effect, and every path that closes the panel already runs through here.
-  const close = useCallback(() => {
-    cancelClose();
-    setOpen(false);
-    setPreview(current);
-  }, [cancelClose, current]);
-
-  const scheduleClose = useCallback(() => {
-    cancelClose();
-    closeTimer.current = window.setTimeout(close, CLOSE_MS);
-  }, [cancelClose, close]);
-
-  useEffect(() => cancelClose, [cancelClose]);
-
   useEffect(() => {
-    if (!open) return;
+    if (!preview) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
-    const onDown = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) close();
+      if (e.key === "Escape") setPreview(null);
     };
     document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onDown);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [preview]);
+
+  // Back can restore this page from the browser's cache exactly as it was left,
+  // veil included, which would be a blank screen.
+  useEffect(() => {
+    const onRestore = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      setLeaving(null);
+      setPreview(null);
     };
-  }, [open, close]);
+    window.addEventListener("pageshow", onRestore);
+    return () => window.removeEventListener("pageshow", onRestore);
+  }, []);
+
+  // There is nothing to preview about the page already on screen.
+  const show = (id: ThemeId) => setPreview(id === current ? null : id);
+  const hide = () => setPreview(null);
 
   function pick(
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -141,10 +70,7 @@ export function ThemeDots({ current }: { current: ThemeId }) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
       return;
     e.preventDefault();
-    if (t.id === current) {
-      close();
-      return;
-    }
+    if (t.id === current) return;
     try {
       sessionStorage.setItem("theme:entering", t.id);
     } catch {
@@ -154,103 +80,57 @@ export function ThemeDots({ current }: { current: ThemeId }) {
     window.setTimeout(() => window.location.assign(t.href), VEIL_MS);
   }
 
-  const previewed = THEMES.find((t) => t.id === preview) ?? THEMES[0];
+  const previewed = THEMES.find((t) => t.id === preview);
   const leavingTheme = THEMES.find((t) => t.id === leaving);
 
   return (
     <div
-      ref={rootRef}
       className="theme-dots"
-      onPointerEnter={
-        canHover
-          ? () => {
-              cancelClose();
-              setOpen(true);
-            }
-          : undefined
-      }
-      onPointerLeave={canHover ? scheduleClose : undefined}
+      role="group"
+      aria-label="Theme"
+      onPointerLeave={hide}
     >
-      <button
-        type="button"
-        onClick={() => (open ? close() : setOpen(true))}
-        aria-expanded={open}
-        aria-haspopup="true"
-        aria-label={`Theme: ${THEMES.find((t) => t.id === current)?.label}. Change it.`}
-        className="theme-dots__trigger"
-      >
-        {THEMES.map((t) => (
-          <span
-            key={t.id}
-            aria-hidden
-            data-on={t.id === current ? "" : undefined}
-            className="theme-dots__dot"
-            style={dotStyle(t.swatch[0], t.signature)}
-          />
-        ))}
-      </button>
-
-      {open ? (
-        <div
-          ref={keepOnScreen}
-          className="theme-dots__panel"
-          role="group"
-          aria-label="Choose a theme"
+      {previewed && canHover ? (
+        <span
+          aria-hidden
+          className="theme-dots__preview"
+          style={{ background: previewed.swatch[0] }}
         >
-          <p className="theme-dots__title">Theme</p>
-
-          {canHover ? (
-            <span
-              aria-hidden
-              className="theme-dots__preview"
-              style={{ background: previewed.swatch[0] }}
-            >
-              <iframe
-                key="preview"
-                src={previewed.href}
-                title=""
-                aria-hidden
-                tabIndex={-1}
-                scrolling="no"
-                onLoad={() => setLoaded(previewed.id)}
-                data-ready={loaded === previewed.id ? "" : undefined}
-                width={FRAME_W}
-                height={FRAME_H}
-              />
-            </span>
-          ) : null}
-
-          <ul>
-            {THEMES.map((t) => {
-              const isCurrent = t.id === current;
-              return (
-                <li key={t.id}>
-                  <a
-                    href={t.href}
-                    onClick={(e) => pick(e, t)}
-                    onPointerEnter={
-                      canHover ? () => setPreview(t.id) : undefined
-                    }
-                    onFocus={() => setPreview(t.id)}
-                    aria-current={isCurrent ? "true" : undefined}
-                    data-active={t.id === preview ? "" : undefined}
-                  >
-                    <span
-                      aria-hidden
-                      className="theme-dots__dot"
-                      style={dotStyle(t.swatch[0], t.signature)}
-                    />
-                    <span>{t.label}</span>
-                    {isCurrent ? (
-                      <span className="theme-dots__now">now</span>
-                    ) : null}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+          <iframe
+            key={previewed.id}
+            src={previewed.href}
+            title=""
+            tabIndex={-1}
+            scrolling="no"
+            onLoad={(e) => {
+              e.currentTarget.dataset.ready = "";
+            }}
+            width={FRAME_W}
+            height={FRAME_H}
+          />
+        </span>
       ) : null}
+
+      <span aria-hidden className="theme-dots__title">
+        Theme
+      </span>
+
+      <ul>
+        {THEMES.map((t) => (
+          <li key={t.id}>
+            <a
+              href={t.href}
+              onClick={(e) => pick(e, t)}
+              onPointerEnter={() => show(t.id)}
+              onFocus={() => show(t.id)}
+              onBlur={hide}
+              aria-current={t.id === current ? "page" : undefined}
+            >
+              {t.label}
+            </a>
+          </li>
+        ))}
+      </ul>
 
       {/* The fade out. Painted in the DESTINATION theme's ground, so the two
           pages meet on the same colour and the switch reads as one move

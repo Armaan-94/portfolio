@@ -5,10 +5,8 @@ import { ViewCount } from "@/components/shared/ViewCount";
 export function RetroFooter() {
   return (
     <footer className="border-t-2 border-[var(--rt-cream)] bg-[var(--rt-char)] text-[var(--rt-cream)]">
-      <div className="mx-auto flex max-w-[var(--container-page)] flex-wrap items-center justify-between gap-5 px-5 py-9 sm:px-8">
-        <p className="rt-display text-[1.5rem]">
-          {profile.name}
-        </p>
+      <div className="mx-auto flex max-w-[var(--container-page)] flex-wrap items-center justify-between gap-5 px-5 pt-9 pb-24 sm:px-8">
+        <p className="rt-display text-[1.5rem]">{profile.name}</p>
         <p className="rt-caption text-[var(--rt-cream-2)]">
           &copy; {new Date().getFullYear()} &middot; Open to software
           engineering roles

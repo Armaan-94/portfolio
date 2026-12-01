@@ -659,109 +659,121 @@ html:has([data-theme="retro"]) {
 
 
 /* ================================================================== */
-/*  theme dots - the switcher                                          */
+/*  theme bar - the switcher (components/shared/ThemeDots.tsx)         */
 /* ================================================================== */
 /*
- * Four dots in the nav; a panel with a live preview on hover.
+ * A labelled bar fixed to the bottom of every theme.
  *
- * Every colour below except the four dots themselves comes from the ACTIVE
- * theme's own tokens, which is the whole point: an unopened switcher is four
- * small marks in the current palette and cannot clash with the page it sits
- * on. The dots carry their own theme's ground and accent because that is the
- * information they exist to convey.
+ * Every colour comes from the ACTIVE theme's own tokens, so it belongs to the
+ * page it sits on; the current theme is the one name filled in.
  *
  * In @layer components so page utilities still win over any of it.
  */
 @layer components {
-  .theme-dots {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
+  /* Keeps a focused or linked-to element from landing underneath the bar. */
+  html:has(.theme-dots) {
+    scroll-padding-bottom: 5rem;
   }
 
-  .theme-dots__trigger {
-    display: inline-flex;
+  .theme-dots {
+    position: fixed;
+    /* Centred with margins, not a transform: a transform would trap the
+       full-screen veil inside the bar. */
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    z-index: 60;
+    width: max-content;
+    max-width: calc(100% - 12px);
+    margin-inline: auto;
+    display: flex;
     align-items: center;
-    gap: 5px;
-    padding: 7px 6px;
-    border-radius: 999px;
-    cursor: pointer;
+    gap: 4px;
+    padding: 4px 4px 4px 14px;
+    background: var(--color-surface, var(--color-canvas));
+    border: 1px solid color-mix(in srgb, var(--color-ink) 45%, transparent);
+    border-radius: var(--radius-card, 10px);
+    box-shadow: 0 14px 34px -14px rgb(0 0 0 / 0.65);
+    font-size: 13px;
+    line-height: 1;
+    letter-spacing: normal;
+    white-space: nowrap;
     transition: opacity 160ms ease;
   }
 
-  .theme-dots__trigger:hover {
-    opacity: 0.75;
-  }
-
-  .theme-dots__trigger:focus-visible {
-    outline: 2px solid var(--color-ink);
-    outline-offset: 2px;
-  }
-
-  .theme-dots__dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 999px;
-    /* One ring for all four, in the CURRENT theme's ink, so the dots differ
-       only in their own colours and never in their structure. */
-    border: 1px solid color-mix(in srgb, var(--color-ink) 24%, transparent);
-    box-sizing: border-box;
-    flex: none;
-    transition:
-      transform 160ms ease,
-      box-shadow 160ms ease;
-  }
-
-  /* The one you are on is ringed in the CURRENT theme's ink, so the marker
-     reads against this page rather than against the dot's own palette. */
-  .theme-dots__trigger .theme-dots__dot[data-on] {
-    transform: scale(1.28);
-    box-shadow: 0 0 0 1.5px var(--color-canvas), 0 0 0 3px var(--color-ink);
-  }
-
-  .theme-dots__panel {
-    position: absolute;
-    top: calc(100% + 10px);
-    right: 0;
-    z-index: 90;
-    width: 16rem;
-    padding: 12px;
-    background: var(--color-surface, var(--color-canvas));
-    border: 1px solid var(--color-hairline);
-    border-radius: var(--radius-card, 10px);
-    box-shadow: 0 18px 40px -20px rgb(0 0 0 / 0.55);
-    animation: theme-dots-in 160ms var(--ease-house, ease-out) both;
-  }
-
-  @keyframes theme-dots-in {
-    from {
-      opacity: 0;
-      transform: translateY(-4px);
-    }
+  /* These two are drawn in square, flat rules, so the bar is too. */
+  [data-theme="manga"] .theme-dots,
+  [data-theme="weyland"] .theme-dots {
+    --radius-card: 0px;
+    box-shadow: none;
   }
 
   .theme-dots__title {
+    padding-right: 6px;
     font-size: 10px;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--color-muted);
-    margin-bottom: 9px;
+  }
+
+  .theme-dots ul {
+    display: flex;
+    gap: 2px;
+  }
+
+  .theme-dots a {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: calc(var(--radius-card, 10px) - 4px);
+    color: var(--color-ink);
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .theme-dots a:hover {
+    background: color-mix(in srgb, var(--color-ink) 14%, transparent);
+  }
+
+  .theme-dots a[aria-current] {
+    background: var(--color-ink);
+    color: var(--color-canvas);
+  }
+
+  .theme-dots a:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 1px;
   }
 
   /* The preview. Fixed box, real page inside it, scaled down. The scale is
      the box width over the rendered width and nothing else, so the miniature
      is never distorted. */
   .theme-dots__preview {
-    --pv-w: 232px;
-    --pv-scale: 0.18125; /* 232 / 1280 */
-    position: relative;
+    --pv-w: 240px;
+    --pv-scale: 0.1875; /* 240 / 1280 */
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 0;
+    right: 0;
     display: block;
     width: var(--pv-w);
-    height: 145px; /* 800 * scale */
+    height: 150px; /* 800 * scale */
+    margin-inline: auto;
     overflow: hidden;
-    border-radius: 6px;
+    border-radius: min(6px, var(--radius-card, 6px));
     border: 1px solid var(--color-hairline);
-    margin-bottom: 10px;
+    box-shadow: 0 18px 40px -20px rgb(0 0 0 / 0.55);
+    pointer-events: none;
+    animation: theme-dots-in 160ms var(--ease-house, ease-out) both;
+  }
+
+  @keyframes theme-dots-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
   }
 
   .theme-dots__preview iframe {
@@ -771,7 +783,6 @@ html:has([data-theme="retro"]) {
     border: 0;
     transform-origin: 0 0;
     transform: scale(var(--pv-scale));
-    pointer-events: none;
     opacity: 0;
     transition: opacity 220ms ease;
   }
@@ -782,42 +793,6 @@ html:has([data-theme="retro"]) {
     opacity: 1;
   }
 
-  .theme-dots__panel ul {
-    display: grid;
-    gap: 1px;
-  }
-
-  .theme-dots__panel a {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 7px 8px;
-    border-radius: 6px;
-    font-size: 13px;
-    color: var(--color-body, var(--color-ink));
-    transition:
-      background-color 160ms ease,
-      color 160ms ease;
-  }
-
-  .theme-dots__panel a[data-active] {
-    background: var(--color-surface-2, var(--color-hairline));
-    color: var(--color-ink);
-  }
-
-  .theme-dots__panel a:focus-visible {
-    outline: 2px solid var(--color-ink);
-    outline-offset: -2px;
-  }
-
-  .theme-dots__now {
-    margin-left: auto;
-    font-size: 9px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--color-muted);
-  }
-
   .theme-dots__veil {
     position: fixed;
     inset: 0;
@@ -825,16 +800,47 @@ html:has([data-theme="retro"]) {
     pointer-events: none;
   }
 
-  /*
-   * Reduced motion keeps the switcher entirely and keeps the preview: only the
-   * easing goes. The panel appearing and the frame fading in are both
-   * information, not decoration.
-   */
+  @media (pointer: coarse) {
+    .theme-dots a {
+      min-height: 44px;
+    }
+  }
+
+  /* Phones: the same bar, packed tighter. */
+  @media (max-width: 420px) {
+    .theme-dots {
+      bottom: 10px;
+      gap: 2px;
+      padding-left: 8px;
+      font-size: 12px;
+    }
+
+    .theme-dots__title {
+      padding-right: 2px;
+      letter-spacing: 0.06em;
+    }
+
+    .theme-dots a {
+      padding: 0 8px;
+    }
+  }
+
+  @media (max-width: 350px) {
+    .theme-dots ul {
+      gap: 0;
+    }
+
+    .theme-dots a {
+      padding: 0 4px;
+    }
+  }
+
+  /* Reduced motion keeps the bar and the preview: only the easing goes. */
   @media (prefers-reduced-motion: reduce) {
-    .theme-dots__panel,
-    .theme-dots__preview iframe,
-    .theme-dots__dot,
-    .theme-dots__trigger {
+    .theme-dots,
+    .theme-dots a,
+    .theme-dots__preview,
+    .theme-dots__preview iframe {
       animation-duration: 1ms;
       transition-duration: 1ms;
     }

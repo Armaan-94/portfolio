@@ -9,7 +9,6 @@ import {
   LinkedInIcon,
   MenuIcon,
 } from "./Icons";
-import { ThemeDots } from "@/components/shared/ThemeDots";
 import { useDismissMenu } from "@/lib/useDismissMenu";
 import { useScrollSpy } from "@/lib/useScrollSpy";
 
@@ -82,7 +81,6 @@ export function Nav() {
         </ul>
 
         <div className="flex items-center gap-2">
-          <ThemeDots current="default" />
           <a
             href={profile.links.github}
             target="_blank"

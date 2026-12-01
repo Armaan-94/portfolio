@@ -42,8 +42,8 @@ const GLYPHS: Record<string, React.ReactNode> = {
 /**
  * The icon strip: hairline-separated cells, one per station, exactly like the
  * row of glyph buttons along the top of the reference. The active cell inverts,
- * and it is the only inverted element anywhere in this theme, which is what
- * makes it unmistakable without any colour.
+ * and it is the only inverted element in this header, which is what makes it
+ * unmistakable without any colour.
  */
 export function WeylandNav() {
   const active = useScrollSpy(IDS);
@@ -109,10 +109,7 @@ export function WeylandNav() {
               Ship syslink: active
             </span>
           </p>
-          {/* Its own cell, like every other item in this bar. */}
-          <div className="flex items-center border-l border-[var(--wy-line)] px-3.5">
-            <ThemeDots current="weyland" />
-          </div>
+          <ThemeDots current="weyland" />
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}

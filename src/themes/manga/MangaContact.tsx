@@ -109,7 +109,10 @@ export function MangaContact() {
             <form onSubmit={onSubmit} className="relative">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="mg-name" className="mg-label text-[var(--mg-pine)]">
+                  <label
+                    htmlFor="mg-name"
+                    className="mg-label text-[var(--mg-pine)]"
+                  >
                     Name
                   </label>
                   <input
@@ -122,7 +125,10 @@ export function MangaContact() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="mg-email" className="mg-label text-[var(--mg-pine)]">
+                  <label
+                    htmlFor="mg-email"
+                    className="mg-label text-[var(--mg-pine)]"
+                  >
                     Email
                   </label>
                   <input
@@ -140,7 +146,10 @@ export function MangaContact() {
               </div>
 
               <div className="mt-4">
-                <label htmlFor="mg-message" className="mg-label text-[var(--mg-pine)]">
+                <label
+                  htmlFor="mg-message"
+                  className="mg-label text-[var(--mg-pine)]"
+                >
                   Message
                 </label>
                 <textarea
@@ -200,7 +209,7 @@ export function MangaContact() {
 
 export function MangaFooter() {
   return (
-    <footer className="mt-3 border-t-[2.5px] border-[var(--mg-pine)] pt-4 pb-10">
+    <footer className="mt-3 border-t-[2.5px] border-[var(--mg-pine)] pt-4 pb-24">
       <div className="mx-auto flex max-w-[var(--container-page)] flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
         <p className="mg-display text-[1.1rem] text-[var(--mg-pine)]">
           {profile.name}
