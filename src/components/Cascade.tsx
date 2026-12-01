@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, type ComponentPropsWithoutRef } from "react";
-import { useReducedMotion } from "motion/react";
 
 /**
  * Plays a one-shot staggered entrance across its direct children the first
@@ -17,8 +16,7 @@ import { useReducedMotion } from "motion/react";
  * plays the sweep exactly once.
  *
  * Both classes are written straight to the DOM rather than held in state: this
- * is presentation-only and should not cost a React render, matching the "refs
- * over state for animation" rule the scene code follows.
+ * is presentation-only and should not cost a React render.
  *
  * A scroll-driven CSS version was tried first and rejected. The grid is only
  * ~95px tall, so its own view() range is over in 95px of scroll, and hanging
@@ -32,10 +30,9 @@ export function Cascade({
   ...rest
 }: ComponentPropsWithoutRef<"div">) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
 
   useEffect(() => {
-    if (reduce) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const el = ref.current;
     if (!el) return;
 
@@ -63,7 +60,7 @@ export function Cascade({
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [reduce]);
+  }, []);
 
   return (
     <div ref={ref} className={className} {...rest}>

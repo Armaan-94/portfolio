@@ -2,7 +2,7 @@
 
 import { profile } from "@/content";
 import { useContactForm } from "@/lib/useContactForm";
-import { Reveal } from "./Reveal";
+import { Section } from "./Section";
 import {
   MailIcon,
   GitHubIcon,
@@ -11,6 +11,12 @@ import {
   ArrowRightIcon,
   SpinnerIcon,
 } from "./Icons";
+
+const LINKS = [
+  { label: "GitHub", href: profile.links.github, Icon: GitHubIcon },
+  { label: "LinkedIn", href: profile.links.linkedin, Icon: LinkedInIcon },
+  { label: "LeetCode", href: profile.links.leetcode, Icon: LeetCodeIcon },
+];
 
 export function Contact() {
   // Behaviour is shared across every theme; only this markup is the default
@@ -33,191 +39,142 @@ export function Contact() {
   } = useContactForm();
 
   return (
-    <section
+    <Section
       id="contact"
-      className="relative z-10 mx-auto w-full max-w-[var(--container-page)] scroll-mt-24 px-6 py-20 sm:px-8 sm:py-28"
+      tone="coral"
+      eyebrow="05 / Let’s connect"
+      title="Let’s build something meaningful."
+      intro="Open to software engineering roles from 2026. The fastest way to reach me is email. I read everything."
     >
-      <Reveal>
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-xs tracking-[0.2em] text-cyan uppercase">
-            06 / Contact
-          </span>
-          <span className="h-px flex-1 bg-hairline" aria-hidden />
-        </div>
-      </Reveal>
-
-      <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-        {/* Left: pitch + links */}
+      <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
-          <Reveal>
-            <h2 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              Let us build something that runs.
-            </h2>
-          </Reveal>
-          <Reveal delay={0.05}>
-            <p className="mt-4 text-base leading-relaxed text-body">
-              Open to software engineering roles from 2026. The fastest way to
-              reach me is email. I read everything.
-            </p>
-          </Reveal>
-
-          <Reveal delay={0.1}>
-            <a
-              href={`mailto:${profile.email}`}
-              className="mt-6 inline-flex items-center gap-2.5 rounded-lg border border-hairline bg-surface-2/50 px-4 py-3 text-base text-ink transition-colors hover:border-indigo"
-            >
-              <MailIcon width={18} height={18} className="text-cyan" />
-              {profile.email}
-            </a>
-          </Reveal>
-
-          <Reveal delay={0.15}>
-            <div className="mt-4 flex items-center gap-2">
-              <SocialLink
-                href={profile.links.github}
-                label="GitHub"
-                icon={<GitHubIcon width={18} height={18} />}
-              />
-              <SocialLink
-                href={profile.links.linkedin}
-                label="LinkedIn"
-                icon={<LinkedInIcon width={18} height={18} />}
-              />
-              <SocialLink
-                href={profile.links.leetcode}
-                label="LeetCode"
-                icon={<LeetCodeIcon width={18} height={18} />}
-              />
-            </div>
-          </Reveal>
+          <a
+            href={`mailto:${profile.email}`}
+            className="ap-link font-display text-lg font-medium break-all sm:text-2xl"
+          >
+            <MailIcon width={22} height={22} className="shrink-0" />
+            {profile.email}
+          </a>
+          <ul className="mt-4 flex flex-wrap gap-x-6">
+            {LINKS.map(({ label, href, Icon }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="ap-link font-semibold"
+                >
+                  <Icon width={18} height={18} />
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        {/* Right: form */}
         <div className="lg:col-span-7">
-          <Reveal delay={0.1}>
-            {status === "success" ? (
-              <div className="flex min-h-[320px] flex-col items-center justify-center rounded-2xl border border-hairline bg-gradient-to-b from-surface to-surface-2 p-8 text-center">
-                <div className="grid h-12 w-12 place-items-center rounded-full border border-indigo/40 bg-indigo/10 text-cyan">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-                    <path
-                      d="m5 13 4 4L19 7"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </div>
-                <h3 className="mt-4 text-lg font-semibold text-ink">Message sent</h3>
-                <p className="mt-2 max-w-sm text-sm text-muted">
-                  Thanks for reaching out. It landed in my inbox and I&rsquo;ll get
-                  back to you soon.
-                </p>
-                <button
-                  type="button"
-                  onClick={reset}
-                  className="mt-5 text-sm font-medium text-indigo transition-colors hover:text-cyan"
-                >
-                  Send another
-                </button>
-              </div>
-            ) : (
-              <form
-                onSubmit={onSubmit}
-                noValidate
-                className="rounded-2xl border border-hairline bg-gradient-to-b from-surface to-surface-2 p-6 sm:p-8"
+          {status === "success" ? (
+            <div role="status">
+              <h3 className="ap-h3">Message sent</h3>
+              <p className="mt-3 max-w-md">
+                Thanks for reaching out. It landed in my inbox and I&rsquo;ll
+                get back to you soon.
+              </p>
+              <button
+                type="button"
+                onClick={reset}
+                className="ap-btn ap-btn-graphite mt-6"
               >
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  <Field
-                    id="name"
-                    label="Name"
-                    value={name}
-                    onChange={setName}
-                    autoComplete="name"
-                    required
-                  />
-                  <Field
-                    id="email"
-                    label="Email"
-                    type="email"
-                    value={email}
-                    onChange={setEmail}
-                    autoComplete="email"
-                    spellCheck={false}
-                    required
-                  />
-                </div>
-                <div className="mt-5">
-                  <label
-                    htmlFor="message"
-                    className="font-mono text-xs tracking-wide text-muted uppercase"
-                  >
-                    Message
-                  </label>
-                  <textarea
-                    id="message"
-                    required
-                    rows={5}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    onKeyDown={onMessageKeyDown}
-                    className="mt-2 w-full resize-y rounded-lg border border-hairline bg-canvas/60 px-3.5 py-2.5 text-base text-ink placeholder:text-faint focus:border-indigo focus:outline-none sm:text-sm"
-                    placeholder="Tell me what you’re building…"
-                  />
-                </div>
+                Send another
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={onSubmit} noValidate>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Field
+                  id="name"
+                  label="Name"
+                  value={name}
+                  onChange={setName}
+                  autoComplete="name"
+                />
+                <Field
+                  id="email"
+                  label="Email"
+                  type="email"
+                  value={email}
+                  onChange={setEmail}
+                  autoComplete="email"
+                  spellCheck={false}
+                />
+              </div>
+              <div className="mt-5">
+                <label htmlFor="message" className="ap-label">
+                  Message
+                </label>
+                <textarea
+                  id="message"
+                  required
+                  rows={5}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  onKeyDown={onMessageKeyDown}
+                  className="ap-field mt-2 resize-y"
+                  placeholder="Tell me what you’re building…"
+                />
+              </div>
 
-                {/* Honeypot: hidden from humans, catches bots. Never fill it. */}
-                <div aria-hidden className="pointer-events-none absolute left-[-9999px] h-0 w-0 overflow-hidden">
-                  <label>
-                    Company
-                    <input
-                      type="text"
-                      tabIndex={-1}
-                      autoComplete="off"
-                      value={company}
-                      onChange={(e) => setCompany(e.target.value)}
-                    />
-                  </label>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={status === "sending"}
-                  className="group mt-6 inline-flex items-center gap-2 rounded-lg bg-indigo px-5 py-3 text-sm font-semibold text-canvas transition-transform hover:-translate-y-0.5 hover:bg-violet disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
-                >
-                  {status === "sending" ? (
-                    <SpinnerIcon width={16} height={16} />
-                  ) : null}
-                  Send message
-                  {status !== "sending" ? (
-                    <ArrowRightIcon
-                      width={18}
-                      height={18}
-                      className="transition-transform group-hover:translate-x-0.5"
-                    />
-                  ) : null}
-                </button>
-
-                {status === "error" ? (
-                  <p
-                    ref={errorRef}
+              {/* Honeypot: hidden from humans, catches bots. Never fill it. */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute left-[-9999px] h-0 w-0 overflow-hidden"
+              >
+                <label>
+                  Company
+                  <input
+                    type="text"
                     tabIndex={-1}
-                    aria-live="polite"
-                    className="mt-3 text-[13px] text-danger focus:outline-none"
-                  >
-                    {errorMsg}
-                  </p>
-                ) : (
-                  <p className="mt-3 font-mono text-[11px] text-faint">
-                    Sends straight to my inbox. Your details aren&rsquo;t stored.
-                  </p>
-                )}
-              </form>
-            )}
-          </Reveal>
+                    autoComplete="off"
+                    value={company}
+                    onChange={(e) => setCompany(e.target.value)}
+                  />
+                </label>
+              </div>
+
+              <button
+                type="submit"
+                disabled={status === "sending"}
+                className="ap-btn ap-btn-graphite mt-6"
+              >
+                {status === "sending" ? (
+                  <SpinnerIcon width={16} height={16} />
+                ) : null}
+                Send message
+                {status !== "sending" ? (
+                  <ArrowRightIcon width={18} height={18} />
+                ) : null}
+              </button>
+
+              {status === "error" ? (
+                <p
+                  ref={errorRef}
+                  tabIndex={-1}
+                  aria-live="polite"
+                  className="mt-4 flex gap-2 font-bold"
+                >
+                  <span aria-hidden>!</span>
+                  {errorMsg}
+                </p>
+              ) : (
+                <p className="mt-4 text-sm">
+                  Sends straight to my inbox. Your details aren&rsquo;t stored.
+                </p>
+              )}
+            </form>
+          )}
         </div>
       </div>
-    </section>
+    </Section>
   );
 }
 
@@ -227,7 +184,6 @@ function Field({
   value,
   onChange,
   type = "text",
-  required,
   autoComplete,
   spellCheck,
 }: {
@@ -236,51 +192,25 @@ function Field({
   value: string;
   onChange: (v: string) => void;
   type?: string;
-  required?: boolean;
-  autoComplete?: string;
+  autoComplete: string;
   spellCheck?: boolean;
 }) {
   return (
     <div>
-      <label
-        htmlFor={id}
-        className="font-mono text-xs tracking-wide text-muted uppercase"
-      >
+      <label htmlFor={id} className="ap-label">
         {label}
       </label>
       <input
         id={id}
         type={type}
         inputMode={type === "email" ? "email" : undefined}
-        required={required}
+        required
         autoComplete={autoComplete}
         spellCheck={spellCheck}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-2 w-full rounded-lg border border-hairline bg-canvas/60 px-3.5 py-2.5 text-base text-ink placeholder:text-faint focus:border-indigo focus:outline-none sm:text-sm"
+        className="ap-field mt-2"
       />
     </div>
-  );
-}
-
-function SocialLink({
-  href,
-  label,
-  icon,
-}: {
-  href: string;
-  label: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer noopener"
-      aria-label={label}
-      className="grid h-11 w-11 place-items-center rounded-lg border border-hairline text-muted transition-colors hover:border-indigo hover:text-ink"
-    >
-      {icon}
-    </a>
   );
 }

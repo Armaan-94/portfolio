@@ -41,7 +41,7 @@ export type ThemeMeta = {
    *
    * Deliberately not derived from `swatch`, because no single slot of it is
    * right for all four. Default and Manga are best said by their accent,
-   * indigo and vermillion. Weyland is said by its mint, which is the body
+   * coral and vermillion. Weyland is said by its mint, which is the body
    * INK: the amber accent is a small highlight and picking it made the dot
    * look like a theme nobody would recognise. Retro is said by its brick.
    * Reaching into a different slot per theme would just be the transposition
@@ -58,12 +58,12 @@ export const THEMES: readonly ThemeMeta[] = [
   {
     id: "default",
     label: "Default",
-    tagline: "Dark, indigo, a liquid-glass orb",
+    tagline: "Plum, mineral and coral",
     href: "/",
-    swatch: ["#0d1117", "#e6edf3", "#818cf8"],
+    swatch: ["#412a39", "#eae7e4", "#ff706b"],
     scheme: "dark",
-    themeColor: "#0d1117",
-    signature: "#818cf8",
+    themeColor: "#412a39",
+    signature: "#ff706b",
   },
   {
     id: "manga",

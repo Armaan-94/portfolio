@@ -1,36 +1,43 @@
+import type { Viewport } from "next";
 import { Nav } from "@/components/Nav";
 import { Hero } from "@/components/Hero";
-import { About } from "@/components/About";
-import { Experience } from "@/components/Experience";
+import { Metrics } from "@/components/Metrics";
 import { Projects } from "@/components/Projects";
+import { Experience } from "@/components/Experience";
 import { Skills } from "@/components/Skills";
 import { CodingActivity } from "@/components/CodingActivity";
+import { About } from "@/components/About";
+import { OtherThemes } from "@/components/OtherThemes";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 import { ThemeShell } from "@/themes/ThemeShell";
+import { defaultFontVars } from "@/themes/default/fonts";
+
+export const viewport: Viewport = {
+  themeColor: "#412a39",
+  colorScheme: "dark",
+};
 
 /**
  * The default theme.
  *
  * Everything in src/components IS this theme; the other themes live in
  * src/themes/<id> and render the same content from src/content.ts in their own
- * way. ThemeShell renders no wrapper element for "default" on purpose, so this
- * tree's DOM is exactly what it was before themes existed. See ThemeShell.
+ * way. Design decisions are recorded in DESIGN.md.
  */
 export default function Home() {
   return (
-    <ThemeShell theme="default">
+    <ThemeShell theme="default" fontVars={defaultFontVars}>
       <Nav />
       <main id="content">
         <Hero />
-        <About />
-        <div className="mx-auto max-w-[var(--container-page)] px-6 sm:px-8">
-          <div className="divider-node scroll-rise" />
-        </div>
-        <Experience />
+        <Metrics />
         <Projects />
+        <Experience />
         <Skills />
         <CodingActivity />
+        <About />
+        <OtherThemes />
         <Contact />
       </main>
       <Footer />

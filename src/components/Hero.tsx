@@ -1,208 +1,68 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-import { motion, useMotionValue, useSpring, useReducedMotion } from "motion/react";
+import type { CSSProperties } from "react";
 import { profile } from "@/content";
-import { ArrowRightIcon, MailIcon, MapPinIcon } from "./Icons";
-import { OrbScene } from "@/three/OrbScene";
-import { MagneticButton } from "./MagneticButton";
-import { easeHouse } from "@/lib/easing";
+import { ArrowRightIcon, ArrowUpRightIcon } from "./Icons";
+import { HeroObject } from "./HeroObject";
 
-// Mirrors the `animation-range: 0 3vh` in the globals.css scrim-out rule.
-const SCRIM_FADE_VH = 0.03;
+/** Order of a headline line in the load sequence. */
+const line = (i: number) => ({ "--i": i }) as CSSProperties;
 
 export function Hero() {
-  const reduce = useReducedMotion();
-  const scrimRef = useRef<HTMLDivElement>(null);
-  const edgeRef = useRef<HTMLDivElement>(null);
-
-  // Fallback for browsers without scroll-driven animations (e.g. Firefox,
-  // which does not implement `animation-timeline: scroll()`): without it the
-  // scrim and hairline never fade, and the seam they exist to hide reappears
-  // every time the orb travels past the hero on scroll. Inert whenever the
-  // native CSS animation already handles it, so this never double-drives
-  // opacity in browsers that support it.
-  useEffect(() => {
-    if (reduce) return;
-    if (
-      typeof CSS !== "undefined" &&
-      CSS.supports("animation-timeline", "scroll()")
-    ) {
-      return;
-    }
-
-    let raf = 0;
-    const apply = () => {
-      raf = 0;
-      const traveling = document.documentElement.dataset.orbTraveling === "1";
-      if (!traveling) {
-        if (scrimRef.current) scrimRef.current.style.opacity = "";
-        if (edgeRef.current) edgeRef.current.style.opacity = "";
-        return;
-      }
-      const raw = Math.min(
-        1,
-        Math.max(0, window.scrollY / (window.innerHeight * SCRIM_FADE_VH))
-      );
-      const opacity = String(1 - easeHouse(raw));
-      if (scrimRef.current) scrimRef.current.style.opacity = opacity;
-      if (edgeRef.current) edgeRef.current.style.opacity = opacity;
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(apply);
-    };
-
-    apply();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [reduce]);
-
-  // Cursor parallax: the whole hero content block drifts a few pixels against
-  // the pointer, so it floats in depth over the orb. Spring-damped; disabled
-  // under reduced motion.
-  const px = useMotionValue(0);
-  const py = useMotionValue(0);
-  const spring = { stiffness: 180, damping: 22, mass: 0.5 } as const;
-  const sx = useSpring(px, spring);
-  const sy = useSpring(py, spring);
-
-  function handleParallax(e: React.PointerEvent<HTMLElement>) {
-    if (reduce) return;
-    const nx = (e.clientX / window.innerWidth - 0.5) * 2;
-    const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-    px.set(-nx * 7);
-    py.set(-ny * 7);
-  }
-  function resetParallax() {
-    px.set(0);
-    py.set(0);
-  }
-
-  const container = {
-    hidden: {},
-    show: {
-      transition: { staggerChildren: reduce ? 0 : 0.06, delayChildren: 0.06 },
-    },
-  };
-  const item = reduce
-    ? { hidden: { opacity: 1 }, show: { opacity: 1 } }
-    : {
-        hidden: { opacity: 0, y: 16 },
-        show: {
-          opacity: 1,
-          y: 0,
-          transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const },
-        },
-      };
+  const country = profile.location.split(", ").at(-1);
 
   return (
     <section
       id="hero"
-      onPointerMove={handleParallax}
-      onPointerLeave={resetParallax}
-      className="hero-glow relative isolate flex min-h-[100svh] flex-col overflow-hidden"
+      className="flex min-h-svh items-center pt-16 md:pt-18 lg:pt-20"
     >
-      {/* faint grid, furthest back */}
-      <div className="bg-grid absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_65%_55%_at_50%_35%,black,transparent)]" />
+      <div className="ap-wrap grid items-center gap-12 py-10 lg:grid-cols-12 lg:gap-8">
+        <div className="lg:col-span-7">
+          <p className="ap-label flex items-center gap-3 text-body">
+            <span aria-hidden className="size-2 rounded-full bg-technical" />
+            {profile.title} / {country}
+          </p>
 
-      {/* the living orb, behind the content */}
-      <OrbScene />
-
-      {/* legibility scrim: darkens the lower third where the identity sits.
-          Its bottom edge is the hero's bottom edge, so once the canvas persists
-          past the hero it draws a hard seam across the orb there. The
-          .hero-scrim rule fades it out on scroll, when its job is done. */}
-      <div
-        ref={scrimRef}
-        aria-hidden
-        className="hero-scrim pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-1/2"
-        style={{
-          background:
-            "linear-gradient(to top, var(--color-canvas) 8%, color-mix(in srgb, var(--color-canvas) 55%, transparent) 45%, transparent 100%)",
-        }}
-      />
-
-      {/* content: click-through everywhere except the interactive controls */}
-      <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-[var(--container-page)] flex-1 flex-col items-center justify-end px-6 pb-20 pt-28 text-center sm:px-8 sm:pb-28">
-        <motion.div
-          variants={container}
-          initial="hidden"
-          animate="show"
-          style={reduce ? undefined : { x: sx, y: sy }}
-          className="hero-copy relative flex flex-col items-center"
-        >
-          <motion.div
-            variants={item}
-            className="flex flex-wrap items-center justify-center gap-3"
-          >
-            <span className="font-mono text-xs tracking-[0.25em] text-cyan uppercase">
-              {profile.eyebrow}
+          <h1 className="ap-hero-title ap-settle mt-6">
+            <span>Building </span>
+            <span style={line(1)}>what comes </span>
+            <span style={line(2)} className="text-coral">
+              next.
             </span>
-            <span className="glass-premium inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] text-body">
-              <MapPinIcon width={12} height={12} />
-              {profile.location}
-            </span>
-          </motion.div>
+          </h1>
 
-          <motion.h1
-            variants={item}
-            className="text-gradient mt-5 text-6xl font-extrabold leading-[1.02] tracking-tight sm:text-7xl md:text-8xl"
-          >
+          <p className="mt-8 font-display text-xl font-bold tracking-tight text-ink uppercase">
             {profile.name}
-          </motion.h1>
+          </p>
+          <p className="ap-label mt-1 text-technical">
+            Backend · Applied AI · Cloud
+          </p>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-body">
+            I build backend systems and AI products that ship to production and
+            move real numbers.
+          </p>
 
-          <motion.p
-            variants={item}
-            className="mt-6 max-w-2xl text-balance text-lg leading-relaxed text-body sm:text-xl"
-          >
-            {profile.headline}{" "}
-            <span className="text-ink">{profile.headlineAccent}.</span>
-          </motion.p>
+          <div className="mt-8 flex flex-wrap gap-4">
+            <a href="#projects" className="ap-btn ap-btn-coral">
+              Explore my work
+              <ArrowUpRightIcon width={18} height={18} />
+            </a>
+            <a href="#contact" className="ap-btn ap-btn-blue-line">
+              Get in touch
+              <ArrowRightIcon width={18} height={18} />
+            </a>
+          </div>
 
-          <motion.div
-            variants={item}
-            className="pointer-events-auto mt-9 mb-2 flex flex-col gap-3 sm:flex-row sm:items-center"
-          >
-            <MagneticButton
-              href="#projects"
-              className="btn-magnetic sheen group inline-flex items-center justify-center gap-2 rounded-lg bg-indigo px-5 py-3 text-sm font-semibold text-canvas transition-colors hover:bg-violet"
-            >
-              <span className="relative z-[1] inline-flex items-center gap-2">
-                View work
-                <ArrowRightIcon
-                  width={18}
-                  height={18}
-                  className="transition-transform group-hover:translate-x-0.5"
-                />
-              </span>
-            </MagneticButton>
-            <MagneticButton
-              href="#contact"
-              strength={0.24}
-              className="btn-magnetic glass-premium group inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold text-body transition-colors hover:text-ink"
-            >
-              <span className="relative z-[1] inline-flex items-center gap-2">
-                <MailIcon width={18} height={18} />
-                Get in touch
-              </span>
-            </MagneticButton>
-          </motion.div>
-        </motion.div>
-      </div>
+          <p className="ap-label mt-8 flex items-center gap-2 text-technical">
+            <span
+              aria-hidden
+              className="size-[7px] rounded-full bg-technical"
+            />
+            Open to opportunities
+          </p>
+        </div>
 
-      {/* Bottom hairline. It marked the hero's edge back when the canvas ended
-          there too; with the orb persisting past it, the hairline and its
-          glowing node cut a visible line straight across the orb. Faded on
-          scroll by the same rule as the scrim, so the hero at rest is
-          unchanged. */}
-      <div
-        ref={edgeRef}
-        className="hero-edge relative z-10 mx-auto w-full max-w-[var(--container-page)] px-6 sm:px-8"
-      >
-        <div className="divider-node" />
+        <div className="lg:col-span-5">
+          <HeroObject />
+        </div>
       </div>
     </section>
   );

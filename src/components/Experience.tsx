@@ -1,66 +1,57 @@
 import { experience } from "@/content";
 import { Section } from "./Section";
-import { Reveal } from "./Reveal";
-import { Chip } from "./Chip";
-import { SpotlightCard } from "./SpotlightCard";
+import { ArrowRightIcon } from "./Icons";
 
 export function Experience() {
   return (
     <Section
       id="experience"
-      eyebrow="02 / Experience"
-      title="Five internships, real production impact."
+      tone="mineral"
+      eyebrow="03 / Professional experience"
+      title="Built in the real world."
     >
-      <ol className="relative">
-        {/* vertical rail */}
-        <span
-          className="absolute left-[7px] top-2 bottom-2 w-px bg-hairline sm:left-[9px]"
-          aria-hidden
-        />
+      <ol className="border-t border-graphite/25">
         {experience.map((job, i) => (
-          <li key={`${job.company}-${i}`} className="relative pl-8 pb-12 last:pb-0 sm:pl-10">
-            {/* node */}
-            <span
-              className="absolute left-0 top-1.5 grid h-4 w-4 place-items-center rounded-full border border-hairline bg-canvas sm:h-[18px] sm:w-[18px]"
-              aria-hidden
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-indigo shadow-[0_0_8px_1px_var(--color-indigo)]" />
-            </span>
-
-            <Reveal delay={i * 0.04}>
-              <SpotlightCard className="relative overflow-hidden rounded-xl border border-hairline bg-gradient-to-b from-surface to-surface-2 p-5 transition-colors hover:border-indigo/40 sm:p-6">
-                <div className="relative flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                  <h3 className="text-lg font-semibold text-ink sm:text-xl">
+          <li key={job.company} className="border-b border-graphite/25">
+            {/* Native disclosure: works without JavaScript. */}
+            <details className="ap-row" open={i === 0}>
+              <summary className="grid grid-cols-[2.5rem_1fr_1.5rem] items-center gap-x-3 py-6 md:grid-cols-[4rem_1fr_auto_1.5rem] md:gap-x-6">
+                <span aria-hidden className="ap-label self-start pt-1.5">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span>
+                  <span className="ap-row-title ap-h3 block">
                     {job.company}
-                  </h3>
-                  <span className="font-mono text-xs text-muted">
+                  </span>
+                  <span className="mt-1 block text-graphite/80">
+                    {job.role}
+                  </span>
+                  <span className="ap-label mt-1 block md:hidden">
                     {job.period}
                   </span>
-                </div>
-                <p className="relative mt-0.5 text-sm text-body">
-                  {job.role}
-                  <span className="text-faint"> · {job.location}</span>
-                </p>
-
-                <ul className="relative mt-4 space-y-2">
-                  {job.bullets.map((b, bi) => (
-                    <li key={bi} className="flex gap-2.5 text-sm leading-relaxed text-body">
-                      <span
-                        className="mt-2 h-1 w-1 shrink-0 rounded-full bg-cyan"
-                        aria-hidden
-                      />
-                      {b}
+                </span>
+                <span className="ap-label hidden md:block">{job.period}</span>
+                <ArrowRightIcon className="ap-row-arrow" />
+              </summary>
+              <div className="pb-8 pl-[3.25rem] md:pl-[5.5rem]">
+                <p className="ap-label">{job.location}</p>
+                <ul className="mt-4 max-w-3xl list-disc space-y-2 pl-5 leading-relaxed marker:text-graphite/50">
+                  {job.bullets.map((bullet) => (
+                    <li key={bullet}>{bullet}</li>
+                  ))}
+                </ul>
+                <ul aria-label="Stack" className="mt-5 flex flex-wrap gap-2">
+                  {job.stack.map((item) => (
+                    <li
+                      key={item}
+                      className="rounded-sm border border-graphite/35 px-2.5 py-1 font-mono text-[0.8125rem]"
+                    >
+                      {item}
                     </li>
                   ))}
                 </ul>
-
-                <div className="relative mt-4 flex flex-wrap gap-1.5">
-                  {job.stack.map((s) => (
-                    <Chip key={s}>{s}</Chip>
-                  ))}
-                </div>
-              </SpotlightCard>
-            </Reveal>
+              </div>
+            </details>
           </li>
         ))}
       </ol>

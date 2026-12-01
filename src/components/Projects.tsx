@@ -1,86 +1,106 @@
 import { projects, type Project } from "@/content";
 import { Section } from "./Section";
-import { Reveal } from "./Reveal";
-import { Chip } from "./Chip";
-import { SpotlightCard } from "./SpotlightCard";
-import { CodeIcon, ExternalIcon } from "./Icons";
+import { BranchingDiagram, NeuralDiagram } from "./Diagrams";
+import { ArrowUpRightIcon } from "./Icons";
 
-const categoryStyles: Record<Project["category"], string> = {
-  Backend: "text-indigo border-indigo/30 bg-indigo/10",
-  "AI/ML": "text-cyan border-cyan/30 bg-cyan/10",
-  "Full-stack": "text-violet border-violet/30 bg-violet/10",
-  Frontend: "text-indigo border-indigo/30 bg-indigo/10",
-  Algorithms: "text-cyan border-cyan/30 bg-cyan/10",
-  Web: "text-violet border-violet/30 bg-violet/10",
-};
+// content.ts lists the two featured projects first; these line up with them.
+const FEATURED = [
+  { label: "01 / Backend engineering", Diagram: BranchingDiagram },
+  { label: "02 / Applied intelligence", Diagram: NeuralDiagram },
+];
 
 export function Projects() {
   return (
     <Section
       id="projects"
-      eyebrow="03 / Projects"
-      title="Selected work."
-      intro="A mix of backend systems, applied AI, and full-stack builds. Every link is live."
+      tone="graphite"
+      eyebrow="02 / Selected work"
+      title="Ideas. Engineered."
     >
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        {projects.map((p, i) => (
-          <Reveal as="article" key={p.title} delay={(i % 2) * 0.06}>
-            <ProjectCard project={p} />
-          </Reveal>
-        ))}
+      <div className="grid gap-6 lg:grid-cols-2">
+        {FEATURED.map(({ label, Diagram }, i) => {
+          const project = projects[i];
+          return (
+            <article
+              key={project.title}
+              className="ap-card flex flex-col overflow-hidden"
+            >
+              <div className="ap-grid border-b border-edge p-6 sm:p-10">
+                <Diagram labels className="mx-auto w-full max-w-sm" />
+              </div>
+              <div className="flex flex-1 flex-col p-6 sm:p-8">
+                <p className="ap-label text-technical">{label}</p>
+                <h3 className="ap-h3 mt-3">{project.title}</h3>
+                <p className="mt-4 flex-1 leading-relaxed text-body">
+                  {project.description}
+                </p>
+                <Stack items={project.stack} />
+                <Links project={project} />
+              </div>
+            </article>
+          );
+        })}
       </div>
+
+      <ul className="mt-12 border-t border-edge">
+        {projects.slice(FEATURED.length).map((project) => (
+          <li
+            key={project.title}
+            className="grid gap-x-8 gap-y-3 border-b border-edge py-8 lg:grid-cols-12"
+          >
+            <div className="lg:col-span-7">
+              <h3 className="font-display text-xl font-medium tracking-tight">
+                {project.title}
+              </h3>
+              <p className="mt-2 max-w-2xl leading-relaxed text-body">
+                {project.description}
+              </p>
+            </div>
+            <div className="lg:col-span-5">
+              <Stack items={project.stack} />
+              <Links project={project} />
+            </div>
+          </li>
+        ))}
+      </ul>
     </Section>
   );
 }
 
-function ProjectCard({ project: p }: { project: Project }) {
+function Stack({ items }: { items: string[] }) {
   return (
-    <SpotlightCard className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-hairline bg-gradient-to-b from-surface to-surface-2 p-6 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-indigo/50 hover:shadow-card-hover">
-      <div className="relative flex items-center justify-between">
-        <span
-          className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px] ${categoryStyles[p.category]}`}
-        >
-          {p.category}
-        </span>
-      </div>
+    <ul aria-label="Built with" className="mt-5 flex flex-wrap gap-2 lg:mt-4">
+      {items.map((item) => (
+        <li key={item} className="ap-tag">
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
-      <h3 className="relative mt-4 text-xl font-semibold tracking-tight text-ink">
-        {p.title}
-      </h3>
-      <p className="relative mt-2 flex-1 text-sm leading-relaxed text-body">
-        {p.description}
-      </p>
-
-      <div className="relative mt-4 flex flex-wrap gap-1.5">
-        {p.stack.map((s) => (
-          <Chip key={s}>{s}</Chip>
-        ))}
-      </div>
-
-      <div className="relative mt-5 flex flex-wrap gap-2">
-        {p.code ? (
+function Links({ project }: { project: Project }) {
+  const links = [
+    { label: "Code", href: project.code },
+    { label: "Live site", href: project.live },
+  ];
+  return (
+    <div className="mt-4 flex flex-wrap gap-6">
+      {links.map(({ label, href }) =>
+        href ? (
           <a
-            href={p.code}
+            key={label}
+            href={href}
             target="_blank"
             rel="noreferrer noopener"
-            className="inline-flex items-center gap-1.5 rounded-md border border-hairline px-3 py-1.5 text-xs font-medium text-body transition-colors hover:border-indigo hover:text-ink"
+            className="ap-link font-semibold text-technical"
           >
-            <CodeIcon width={15} height={15} />
-            Code
+            {label}
+            <span className="sr-only">: {project.title}</span>
+            <ArrowUpRightIcon width={16} height={16} className="text-coral" />
           </a>
-        ) : null}
-        {p.live ? (
-          <a
-            href={p.live}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex items-center gap-1.5 rounded-md border border-indigo/40 bg-indigo/10 px-3 py-1.5 text-xs font-medium text-indigo transition-colors hover:bg-indigo/20 hover:text-ink"
-          >
-            <ExternalIcon width={15} height={15} />
-            Live
-          </a>
-        ) : null}
-      </div>
-    </SpotlightCard>
+        ) : null
+      )}
+    </div>
   );
 }

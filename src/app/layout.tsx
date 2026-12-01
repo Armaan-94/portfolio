@@ -1,22 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Sora, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { profile } from "@/content";
 import { siteUrl } from "@/lib/siteUrl";
-
-const sora = Sora({
-  variable: "--font-sora",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["400", "500", "600", "700", "800"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["400", "500", "600"],
-});
 
 const description =
   "Armaan Punia is a software engineer building distributed backend systems, applied AI, and cloud infrastructure that ships to production.";
@@ -55,8 +40,9 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+// Fonts and themeColor are per route: each theme's page sets its own.
 export const viewport: Viewport = {
-  themeColor: "#0d1117",
+  themeColor: "#412a39",
   colorScheme: "dark",
 };
 
@@ -68,7 +54,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${sora.variable} ${jetbrainsMono.variable} antialiased`}
+      className="antialiased"
       // The pre-paint script below stamps data-theme-entering on this element
       // before React hydrates, so the client html tag carries an attribute the
       // server never rendered and React reports a mismatch. Suppression is the

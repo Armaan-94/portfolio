@@ -59,18 +59,18 @@ function keepOnScreen(panel: HTMLDivElement | null) {
  * ground on one side and its signature colour on the other, under an
  * identical hairline ring.
  *
- * Three of the four grounds are near-black because three of the four themes
- * are dark; Manga is the only light one. That asymmetry is the dot doing its
- * job, not a defect.
+ * Three of the four grounds are dark because three of the four themes are;
+ * Manga is the only light one. That asymmetry is the dot doing its job, not a
+ * defect.
  *
  * An earlier version filled with the ground and ringed with the accent, which
  * looked uniform in the stylesheet and was not on screen: Manga's cream ground
  * read as a solid light disc while the three dark-ground themes read as hollow
  * rings, because their fill vanished into the panel behind them. Picking one
- * channel instead does not work either. Three of the four grounds are
- * near-black, and Manga's vermillion sits next to Retro's brick, so neither
- * ground nor accent alone separates all four. Showing both does, and keeps
- * every dot structurally identical.
+ * channel instead does not work either. Three of the four grounds are dark,
+ * and the default's coral, Manga's vermillion and Retro's brick are close
+ * neighbours, so neither ground nor accent alone separates all four. Showing
+ * both does, and keeps every dot structurally identical.
  */
 function dotStyle(ground: string, signature: string) {
   return {
@@ -133,9 +133,13 @@ export function ThemeDots({ current }: { current: ThemeId }) {
     };
   }, [open, close]);
 
-  function pick(e: React.MouseEvent<HTMLAnchorElement>, t: (typeof THEMES)[number]) {
+  function pick(
+    e: React.MouseEvent<HTMLAnchorElement>,
+    t: (typeof THEMES)[number]
+  ) {
     // Modified clicks belong to the browser.
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
+      return;
     e.preventDefault();
     if (t.id === current) {
       close();
@@ -157,7 +161,14 @@ export function ThemeDots({ current }: { current: ThemeId }) {
     <div
       ref={rootRef}
       className="theme-dots"
-      onPointerEnter={canHover ? () => { cancelClose(); setOpen(true); } : undefined}
+      onPointerEnter={
+        canHover
+          ? () => {
+              cancelClose();
+              setOpen(true);
+            }
+          : undefined
+      }
       onPointerLeave={canHover ? scheduleClose : undefined}
     >
       <button
@@ -217,7 +228,9 @@ export function ThemeDots({ current }: { current: ThemeId }) {
                   <a
                     href={t.href}
                     onClick={(e) => pick(e, t)}
-                    onPointerEnter={canHover ? () => setPreview(t.id) : undefined}
+                    onPointerEnter={
+                      canHover ? () => setPreview(t.id) : undefined
+                    }
                     onFocus={() => setPreview(t.id)}
                     aria-current={isCurrent ? "true" : undefined}
                     data-active={t.id === preview ? "" : undefined}
@@ -241,9 +254,7 @@ export function ThemeDots({ current }: { current: ThemeId }) {
 
       {/* The fade out. Painted in the DESTINATION theme's ground, so the two
           pages meet on the same colour and the switch reads as one move
-          rather than as a flash of the old palette. Opacity only: it creates a
-          stacking context but not a containing block, so it can never capture
-          the default theme's fixed orb layer. */}
+          rather than as a flash of the old palette. */}
       {leavingTheme ? (
         <span
           aria-hidden

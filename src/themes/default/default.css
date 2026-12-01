@@ -1,0 +1,333 @@
+/* The default theme: tokens and component classes for "/". Spec and reasons in
+   DESIGN.md. Colour tokens sit on <html> so body, ::selection, the skip link
+   and the theme switcher follow them; no other route matches the selector. */
+
+html:has([data-theme="default"]) {
+  --color-canvas: #412a39;
+  --color-surface: #25232c;
+  --color-surface-2: #302e39;
+  --color-hairline: #695262;
+  --color-ink: #eae7e4;
+  --color-body: #c5b7c2;
+  --color-muted: #b6a5b4;
+  --color-faint: #b6a5b4;
+  --color-indigo: #91b5ff;
+  --color-violet: #ff706b;
+  --color-deep-indigo: #ff706b;
+  --color-cyan: #91b5ff;
+  --color-danger: #ffb4b1;
+  --radius-card: 8px;
+  --scroll-pad: 4rem;
+}
+
+@media (min-width: 48rem) {
+  html:has([data-theme="default"]) {
+    --scroll-pad: 4.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  html:has([data-theme="default"]) {
+    --scroll-pad: 5rem;
+  }
+}
+
+[data-theme="default"] {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  /* A 2% grain on the plum ground. Opaque sections cover it. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+}
+
+@layer components {
+  [data-theme="default"] :focus-visible {
+    outline-offset: 4px;
+  }
+
+  [data-theme="default"] :where(h1, h2, h3) {
+    color: var(--color-ink);
+  }
+  .ap-light :where(h1, h2, h3),
+  .ap-coral :where(h1, h2, h3) {
+    color: inherit;
+  }
+
+  /* Blue and coral rings vanish on these two grounds. */
+  .ap-light,
+  .ap-coral {
+    --color-indigo: var(--color-graphite);
+    color: var(--color-graphite);
+  }
+  .ap-light {
+    background-color: var(--color-mineral);
+  }
+  .ap-coral {
+    background-color: var(--color-coral);
+  }
+  .ap-light ::selection,
+  .ap-coral ::selection {
+    background-color: var(--color-graphite);
+    color: var(--color-mineral);
+  }
+
+  .ap-wrap {
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 5vw, 6rem);
+  }
+  .ap-section {
+    padding-block: clamp(4rem, 9vw, 10rem);
+  }
+  /* Neighbours on one ground share one gap instead of stacking two. The lower
+     one keeps its padding so anchor links still land clear of the nav. */
+  [data-tone="graphite"]:has(+ [data-tone="graphite"]),
+  [data-tone="plum"]:has(+ [data-tone="plum"]) {
+    padding-bottom: 0;
+  }
+
+  .ap-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .ap-hero-title {
+    font-family: var(--font-display);
+    /* "what comes" stays on one line: the min() covers narrow screens, and
+       the cap keeps it inside the 7-column track on wide ones. */
+    font-size: clamp(min(3.5rem, 15vw), 8vw, 8.25rem);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+  }
+  .ap-h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.25rem + 3vw, 4rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .ap-h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.15rem + 1vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+
+  .ap-btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      transform 180ms var(--ease-house),
+      background-color 180ms,
+      border-color 180ms,
+      color 180ms;
+  }
+  .ap-btn:hover {
+    transform: translateY(-3px);
+  }
+  .ap-btn:active {
+    transform: scale(0.97);
+    transition-duration: 100ms;
+  }
+  .ap-btn:disabled {
+    cursor: default;
+    opacity: 0.7;
+    transform: none;
+  }
+  .ap-btn-coral {
+    background-color: var(--color-coral);
+    color: var(--color-graphite);
+  }
+  .ap-btn-coral:hover {
+    background-color: var(--color-coral-hover);
+  }
+  .ap-btn-coral-line {
+    border-color: var(--color-coral);
+    color: var(--color-coral);
+  }
+  .ap-btn-coral-line:hover {
+    background-color: color-mix(in srgb, var(--color-coral) 10%, transparent);
+  }
+  .ap-btn-blue-line {
+    border-color: var(--color-technical);
+    color: var(--color-technical);
+  }
+  .ap-btn-blue-line:hover {
+    border-color: var(--color-technical-hover);
+    background-color: color-mix(
+      in srgb,
+      var(--color-technical) 10%,
+      transparent
+    );
+    color: var(--color-technical-hover);
+  }
+  .ap-btn-graphite {
+    background-color: var(--color-graphite);
+    color: var(--color-mineral);
+  }
+  .ap-btn-graphite:hover {
+    background-color: var(--color-graphite-2);
+  }
+
+  /* Text link with a full-height touch target. */
+  .ap-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration-color: transparent;
+    text-decoration-line: underline;
+    text-underline-offset: 0.3em;
+    transition:
+      color 180ms,
+      text-decoration-color 180ms;
+  }
+  .ap-link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .ap-tag {
+    border: 1px solid var(--color-edge);
+    border-radius: 4px;
+    background-color: var(--color-graphite);
+    padding: 0.25rem 0.625rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-technical);
+  }
+
+  .ap-card {
+    border: 1px solid var(--color-edge);
+    border-radius: 8px;
+    background-color: var(--color-graphite-2);
+    transition:
+      border-color 250ms,
+      transform 250ms var(--ease-house);
+  }
+  .ap-card:hover,
+  .ap-card:focus-within {
+    border-color: var(--color-edge-strong);
+    transform: translateY(-3px);
+  }
+
+  /* Blueprint grid behind diagrams and the hero object. */
+  .ap-grid {
+    background-image:
+      linear-gradient(
+        to right,
+        color-mix(in srgb, var(--color-technical) 12%, transparent) 0.5px,
+        transparent 0.5px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--color-technical) 12%, transparent) 0.5px,
+        transparent 0.5px
+      );
+    background-size: 32px 32px;
+  }
+  .ap-fade {
+    mask-image: radial-gradient(closest-side, black 45%, transparent);
+  }
+  /* Ambient light behind technical graphics, nowhere else. */
+  .ap-glow {
+    background-image: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--color-technical) 20%, transparent),
+      transparent
+    );
+  }
+
+  .ap-field {
+    width: 100%;
+    min-height: 2.75rem;
+    border: 1px solid var(--color-graphite);
+    border-radius: 6px;
+    background-color: var(--color-mineral);
+    padding: 0.625rem 0.875rem;
+    /* 16px stops iOS zooming on focus. */
+    font-size: 1rem;
+    color: var(--color-graphite);
+  }
+  .ap-field::placeholder {
+    color: #5b5560;
+  }
+
+  /* Experience rows. */
+  .ap-row > summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  .ap-row > summary::-webkit-details-marker {
+    display: none;
+  }
+  .ap-row .ap-row-arrow {
+    transition: transform 200ms var(--ease-house);
+  }
+  .ap-row[open] .ap-row-arrow {
+    transform: rotate(90deg);
+  }
+  .ap-row > summary:hover .ap-row-title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+/* The hero headline settles once on load. Transform only, so the text paints on
+   the first frame and without JavaScript. */
+@keyframes ap-settle {
+  from {
+    transform: translateY(0.4em);
+  }
+}
+.ap-settle > span {
+  display: block;
+  animation: ap-settle 650ms var(--ease-house) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* Section headings travel 24px as they enter. No opacity: text is never
+   half-contrast, and unsupporting browsers just show it. */
+@keyframes ap-rise {
+  from {
+    translate: 0 24px;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ap-rise {
+      animation: ap-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-settle > span {
+    animation: none;
+  }
+  .ap-btn:hover,
+  .ap-btn:active,
+  .ap-card:hover,
+  .ap-card:focus-within {
+    transform: none;
+  }
+}

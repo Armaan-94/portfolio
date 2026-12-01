@@ -88,6 +88,16 @@ html:has([data-theme="manga"]) {
   background-color: #f7ead9;
 }
 
+/* Without these the overscroll area takes body's background, which is the
+   default theme's colour. */
+html:has([data-theme="weyland"]) {
+  background-color: #08110f;
+}
+
+html:has([data-theme="retro"]) {
+  background-color: #1a1a1a;
+}
+
 @layer components {
   /* --- panels ---------------------------------------------------------- */
 

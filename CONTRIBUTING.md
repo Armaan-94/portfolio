@@ -46,8 +46,8 @@ All three must pass. If you've adopted Prettier locally, also run
 - **Commit messages** follow [Conventional Commits](https://www.conventionalcommits.org/)
   (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`) — this keeps history and the
   changelog readable.
-- **The 3D engine** (`src/three/`) has its own rules and design notes in
-  `src/three/README.md`; read it before touching shaders or the render loop.
+- **Default theme design** is recorded in [DESIGN.md](DESIGN.md); read it
+  before changing colour, type, layout or motion on `/`.
 - **Motion & accessibility:** anything animated must degrade gracefully under
   `prefers-reduced-motion`, and text must stay legible.
 

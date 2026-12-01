@@ -6,6 +6,19 @@ to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The default theme is redesigned: plum, mineral and coral palette; Space
+  Grotesk, Geist and IBM Plex Mono; a new section order with a metrics band,
+  project system diagrams, expandable experience rows and links to the other
+  themes. The favicon and share image follow the new palette.
+
+### Removed
+
+- The liquid-glass orb and its particle layers, the `src/three` engine, and the
+  `three`, `@react-three/*` and `motion` dependencies. A 2D canvas object takes
+  its place in the hero. Older entries below describe the removed orb.
+
 ### Added
 
 - Traveling orb: the WebGL layer becomes a fixed viewport-height layer so the
